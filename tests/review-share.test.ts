@@ -86,3 +86,28 @@ test("dropped items never share; own typed items can", async () => {
   const { shared } = await shareApproved(store, sink, "Nate");
   expect(shared.map((s) => s.text)).toEqual(["You can lend a projector for the clubhouse."]);
 });
+
+test("pilot page sink writes, lists and deletes rows in the items collection", async () => {
+  const { oaSink } = await import("../src/share.ts");
+  const docs = new Map<string, any>();
+  const calls: string[] = [];
+  const fake = async () => ({
+    call: async (tool: string, a: any) => {
+      calls.push(tool);
+      expect(a.id).toBe("PAGE");
+      expect(a.collection).toBe("items");
+      if (tool === "artifact_data_set") docs.set(a.docId, a.data);
+      if (tool === "artifact_data_delete") docs.delete(a.docId);
+      if (tool === "artifact_data_list") return { items: [...docs].map(([id, data]) => ({ id, data })) };
+      return {};
+    },
+    close: async () => {},
+  });
+  const sink = oaSink("PAGE", fake as any);
+  const row = { id: "rabc", participant: "Nate", section: "offers", text: "x", prompt_version: "v1", producer: "Claude", shared_at: "2026-12-08T00:00:00Z" };
+  await sink.put([row]);
+  expect(docs.get("rabc")).toEqual({ participant: "Nate", section: "offers", text: "x", prompt_version: "v1", producer: "Claude", shared_at: "2026-12-08T00:00:00Z" });
+  expect(await sink.list()).toEqual([row]);
+  await sink.remove("rabc");
+  expect(await sink.list()).toEqual([]);
+});

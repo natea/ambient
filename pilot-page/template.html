@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambient pilot</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1d1b; --muted:#6b6a64; --line:#e4e1d8; --card:#ffffff; --accent:#2f5d50; --accent-fg:#fff; --warn:#8a4b12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#151513; --fg:#ecebe6; --muted:#a3a19a; --line:#2c2b27; --card:#1d1c19; --accent:#7fb8a6; --accent-fg:#10211c; --warn:#e3a568; } }
+:root[data-theme="dark"] { --bg:#151513; --fg:#ecebe6; --muted:#a3a19a; --line:#2c2b27; --card:#1d1c19; --accent:#7fb8a6; --accent-fg:#10211c; --warn:#e3a568; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 40px 0 12px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; }
+.person { margin-top: 20px; }
+.row { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); }
+.row:first-child { border-top:0; }
+.row .t { flex:1; white-space:pre-wrap; }
+.meta { color: var(--muted); font-size: 13px; }
+.sec { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 2px; }
+button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 6px 12px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+input, select, textarea { font: inherit; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+textarea { min-height: 90px; }
+label { display:block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+.grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+details { margin: 12px 0; }
+summary { cursor: pointer; font-weight: 600; }
+pre.prompt { white-space: pre-wrap; max-height: 360px; overflow: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.status { font-size: 14px; color: var(--muted); min-height: 1.5em; }
+.warn { color: var(--warn); }
+ul.check { padding-left: 20px; }
+.empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ambient discovery pilot</h1>
+  <p class="sub">Four people, two weeks, opt-in. Each person shares only items they approved. Next call: Tuesday 2026-12-22, 8:00 AM Eastern.</p>
+
+  <div class="card">
+    <strong>How this works.</strong> Each of us asks our own assistant for a short digest of what we've been working on, what we want, and what we could offer. We review it, drop anything we don't want to share, and post the rest here. Before the next call, a synthesis step looks across everyone's items for overlaps, surprises, and at most three opportunities worth acting on.
+    <p class="meta">Anyone who can open this page can add or remove items, so only withdraw your own. Nothing here is public.</p>
+  </div>
+
+  <h2>Shared so far</h2>
+  <div id="live" class="status"></div>
+  <div id="shared"><p class="empty">Loading…</p></div>
+
+  <h2>Add your items by hand</h2>
+  <p>Use this if you don't run the <code>ambient</code> app. It takes about ten minutes.</p>
+  <ol>
+    <li>Copy the prompt below and paste it into the assistant that knows you best (Claude, ChatGPT, Hermes, OpenClaw, Grok…).</li>
+    <li>Read what comes back. Keep only items that are true and that you're happy to share.</li>
+    <li>Add each item here, one at a time.</li>
+  </ol>
+  <details>
+    <summary>The prompt (version {{PROMPT_VERSION}})</summary>
+    <p><button id="copy" class="primary">Copy prompt</button> <span id="copied" class="status"></span></p>
+    <pre class="prompt" id="prompt">{{MANUAL_PROMPT}}</pre>
+  </details>
+
+  <div class="card">
+    <h3>Before you share</h3>
+    <ul class="check">
+      <li>Does it sound like you, and is it true?</li>
+      <li>Leave out health, money, legal matters, relationships, other named people, and an employer's confidential work.</li>
+      <li>No email addresses, phone numbers, links or file paths.</li>
+    </ul>
+    <form id="add">
+      <div class="grid">
+        <div><label for="who">Your name</label><input id="who" required maxlength="60" autocomplete="name"></div>
+        <div><label for="producer">Which assistant wrote it</label><input id="producer" required maxlength="60" placeholder="e.g. ChatGPT"></div>
+      </div>
+      <label for="section">Section</label>
+      <select id="section">
+        <option value="projects">Projects</option>
+        <option value="interests">Interests</option>
+        <option value="offers">What I could offer</option>
+        <option value="needs">What I need</option>
+        <option value="open_questions">Open questions</option>
+        <option value="provocations">Provocation (an idea for the group)</option>
+      </select>
+      <label for="text">Item (one or two sentences)</label>
+      <textarea id="text" required maxlength="400"></textarea>
+      <p id="leak" class="status warn"></p>
+      <p><button class="primary" type="submit">Add item</button> <span id="added" class="status"></span></p>
+    </form>
+  </div>
+</main>
+<script>
+const SECTIONS = { projects: "Projects", interests: "Interests", offers: "What I could offer", needs: "What I need", open_questions: "Open questions", provocations: "Provocations" };
+const PROMPT_VERSION = "{{PROMPT_VERSION}}";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LEAKS = [[/[\w.+-]+@[\w-]+\.[\w.-]+/, "an email address"], [/https?:\/\/|www\./i, "a link"], [/(^|\s)(~\/|\/Users\/|[A-Z]:\\)/, "a file path"], [/\+?\d[\d\s().-]{8,}\d/, "a phone number"]];
+const leakOf = (t) => LEAKS.filter(([re]) => re.test(t)).map(([, w]) => w);
+
+let items = null;
+let me = null;
+const store = () => openArtifacts.db.collection("items");
+
+function render() {
+  if (!items) return;
+  if (!items.length) { $("shared").innerHTML = '<p class="empty">Nothing shared yet.</p>'; return; }
+  const byPerson = {};
+  for (const it of items) (byPerson[it.data.participant || "Unknown"] ??= []).push(it);
+  $("shared").innerHTML = Object.keys(byPerson).sort().map((p) => {
+    const rows = byPerson[p];
+    const secs = Object.keys(SECTIONS).filter((s) => rows.some((r) => r.data.section === s));
+    const producers = [...new Set(rows.map((r) => r.data.producer).filter(Boolean))].join(", ");
+    return `<div class="card person"><strong>${esc(p)}</strong> <span class="meta">${rows.length} item${rows.length === 1 ? "" : "s"}${producers ? " · from " + esc(producers) : ""}</span>` +
+      secs.map((s) => `<div class="sec">${SECTIONS[s]}</div>` + rows.filter((r) => r.data.section === s)
+        .sort((a, b) => String(a.data.shared_at).localeCompare(String(b.data.shared_at)))
+        .map((r) => `<div class="row"><div class="t">${esc(r.data.text)}</div><button data-withdraw="${esc(r.id)}" title="Remove this item from the page">Withdraw</button></div>`).join("")).join("") +
+      `</div>`;
+  }).join("");
+}
+
+async function load() {
+  const all = [];
+  let cursor;
+  do { const page = await store().list({ cursor, limit: 100 }); all.push(...page.items); cursor = page.cursor ?? page.nextCursor; } while (cursor);
+  items = all;
+  render();
+}
+
+document.addEventListener("click", async (e) => {
+  const id = e.target?.dataset?.withdraw;
+  if (!id) return;
+  const row = items.find((r) => r.id === id);
+  if (!confirm(`Withdraw this item${row ? " from " + row.data.participant : ""}?\n\n${row?.data.text ?? ""}`)) return;
+  e.target.disabled = true;
+  try { await store().delete(id); items = items.filter((r) => r.id !== id); render(); }
+  catch (err) { e.target.disabled = false; alert("Didn't withdraw: " + (err?.code || err?.message || err)); }
+});
+
+$("text").addEventListener("input", () => {
+  const l = leakOf($("text").value);
+  $("leak").textContent = l.length ? `This looks like it contains ${l.join(" and ")}. Please take it out before adding.` : "";
+});
+
+$("add").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("text").value.trim(), who = $("who").value.trim(), producer = $("producer").value.trim();
+  if (leakOf(text).length) return;
+  const id = "m" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 16);
+  const data = { participant: who, section: $("section").value, text, prompt_version: PROMPT_VERSION, producer: producer + " (manual)", shared_at: new Date().toISOString() };
+  $("added").textContent = "Saving…";
+  try {
+    await store().set(id, data);
+    items = [...(items ?? []).filter((r) => r.id !== id), { id, data }];
+    render();
+    $("text").value = ""; $("added").textContent = "Added.";
+    try { localStorage.setItem("ambient-pilot-me", JSON.stringify({ who, producer })); } catch {}
+  } catch (err) {
+    const code = err?.code || err?.message || String(err);
+    $("added").textContent = code === "rate_limited" ? "Too many saves at once; wait a minute." : "Didn't save: " + code;
+  }
+});
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("prompt").textContent); $("copied").textContent = "Copied."; }
+  catch { $("copied").textContent = "Copy didn't work; select the text and copy it."; }
+});
+
+(async () => {
+  await openArtifacts.ready;
+  try { const saved = JSON.parse(localStorage.getItem("ambient-pilot-me") || "null"); if (saved) { $("who").value = saved.who || ""; $("producer").value = saved.producer || ""; } } catch {}
+  me = await openArtifacts.viewer.get().catch(() => null);
+  if (me && !$("who").value) $("who").value = me.name || "";
+  try { await load(); } catch (err) { $("shared").innerHTML = `<p class="warn">Couldn't load items: ${esc(err?.code || err?.message || err)}</p>`; }
+  store().subscribe((ev) => {
+    if (ev.offline) { $("live").textContent = "Live updates paused. Reload to retry."; return; }
+    $("live").textContent = "";
+    if (ev.resync) { load(); return; }
+    const map = new Map((items ?? []).map((r) => [r.id, r]));
+    for (const d of ev.docs ?? []) map.set(d.id, d);
+    for (const id of ev.deleted ?? []) map.delete(typeof id === "string" ? id : id.id);
+    items = [...map.values()];
+    render();
+  });
+})();
+</script>
+</body>
+</html>

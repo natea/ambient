@@ -1,23 +1,25 @@
 import { type Args, str } from "../args.ts";
 import { loadConfig, saveConfig } from "../config.ts";
 import { Store } from "../store.ts";
-import { fileSink, shareApproved, withdraw, type Sink } from "../share.ts";
+import { fileSink, oaSink, shareApproved, withdraw, type Sink } from "../share.ts";
 
-const HELP = `Usage: ambient share [--to file:PATH] [--as NAME] [--withdraw ID] [--list]
+const HELP = `Usage: ambient share [--to oa:ID|file:PATH] [--as NAME] [--withdraw ID] [--list]
 
 Share every approved item that passes the scrub, and log the exact text that left this Mac.
 
 Options:
-  --to file:PATH     Where rows go (saved). The pilot page's data store is added once the page exists.
+  --to oa:ID         The pilot page's data store on Open Artifacts (saved), e.g. oa:Ww2aoyWBx4f2sVTX
+  --to file:PATH     A JSON file instead (saved)
   --as NAME          Your participant name on shared rows (saved)
   --withdraw ID      Remove a shared item (item id like offers.2, or a row id) from the shared space
   --list             Show what is currently shared and exit
   --log              Show the local share log and exit`;
 
 export function sinkFrom(spec: string | undefined): Sink {
-  if (!spec) throw new Error("No share destination. Pass --to file:PATH (saved for next time).");
+  if (!spec) throw new Error("No share destination. Pass --to oa:ARTIFACT_ID or --to file:PATH (saved for next time).");
   if (spec.startsWith("file:")) return fileSink(spec.slice(5));
-  throw new Error(`Unknown destination ${spec}. Supported: file:PATH`);
+  if (spec.startsWith("oa:")) return oaSink(spec.slice(3));
+  throw new Error(`Unknown destination ${spec}. Supported: oa:ARTIFACT_ID (the pilot page), file:PATH`);
 }
 
 export async function run(a: Args): Promise<number> {

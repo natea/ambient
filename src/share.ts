@@ -37,6 +37,35 @@ export function fileSink(path: string): Sink {
   };
 }
 
+/** The pilot page's data store on Open Artifacts: one document per row in the "items" collection. */
+export function oaSink(artifactId: string, client = async () => (await import("./oa.ts")).oaClient()): Sink {
+  const COLLECTION = "items";
+  const withOa = async <T>(f: (call: import("./oa.ts").OaCall) => Promise<T>): Promise<T> => {
+    const oa = await client();
+    try { return await f(oa.call); } finally { await oa.close(); }
+  };
+  return {
+    name: `the pilot page (${artifactId})`,
+    put: (rows) => withOa(async (call) => {
+      for (const r of rows) {
+        const { id, ...data } = r;
+        await call("artifact_data_set", { id: artifactId, collection: COLLECTION, docId: id, data, activity: "Sharing approved pilot items" });
+      }
+    }),
+    remove: (id) => withOa(async (call) => { await call("artifact_data_delete", { id: artifactId, collection: COLLECTION, docId: id, activity: "Withdrawing a pilot item" }); }),
+    list: () => withOa(async (call) => {
+      const out: SharedRow[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await call("artifact_data_list", { id: artifactId, collection: COLLECTION, limit: 500, ...(cursor ? { cursor } : {}) });
+        for (const d of page.items ?? page.documents ?? []) out.push({ id: d.id ?? d.docId, ...(d.data ?? {}) });
+        cursor = page.cursor ?? page.nextCursor ?? undefined;
+      } while (cursor);
+      return out;
+    }),
+  };
+}
+
 export const rowId = (itemId: string, participant: string) =>
   "r" + createHash("sha256").update(`${participant}\n${itemId}`).digest("hex").slice(0, 16);
 
