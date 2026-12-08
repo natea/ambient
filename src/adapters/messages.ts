@@ -64,7 +64,13 @@ export async function collectGmail(win: Window, s: SourceSettings): Promise<Ambi
   for (const hit of arr(found, "messages", "threads", "results")) {
     const id = hit.id ?? hit.messageId;
     if (!id) continue;
-    const m = parseJson<any>("gog", await gog("gmail.get", [...acct, String(id), "--format", "full"]));
+    // A message can vanish between search and read (deleted draft, undone send): skip it, don't fail the source.
+    const got = await gog("gmail.get", [...acct, String(id), "--format", "full"]).catch((e) => {
+      if (/404|notFound|not found/i.test(String(e?.message ?? e))) return null;
+      throw e;
+    });
+    if (got === null) continue;
+    const m = parseJson<any>("gog", got);
     // gog returns { message, headers, body }: the decoded body and headers sit beside the raw message.
     const r = gmailRecord(m?.message ? { ...m.message, ...(m.headers ?? {}), body: m.body } : m, s.handle);
     if (r && inWindow(win, r.ts)) out.push(r);
@@ -75,16 +81,17 @@ export async function collectGmail(win: Window, s: SourceSettings): Promise<Ambi
 export function whatsappRecord(m: any): AmbientRecord | null {
   const fromMe = m.from_me ?? m.fromMe ?? m.FromMe ?? m.is_from_me;
   if (fromMe !== true && fromMe !== 1) return null;
-  const text = String(m.text ?? m.body ?? m.Text ?? m.message ?? "").trim();
+  const text = String(m.text ?? m.body ?? m.Text ?? m.message ?? m.MediaCaption ?? "").trim();
   const ts = m.timestamp ?? m.ts ?? m.Timestamp ?? m.time;
   if (!text || !ts) return null;
   const iso = new Date(typeof ts === "number" && ts < 1e12 ? ts * 1000 : ts).toISOString();
-  return { source: "whatsapp", id: String(m.id ?? m.ID ?? m.msg_id), ts: iso, author: "self", kind: "sent-message", text, thread: String(m.chat ?? m.chat_jid ?? m.ChatJID ?? "") };
+  return { source: "whatsapp", id: String(m.id ?? m.ID ?? m.MsgID ?? m.msg_id), ts: iso, author: "self", kind: "sent-message", text, thread: String(m.chat ?? m.chat_jid ?? m.ChatJID ?? "") };
 }
 
 export async function collectWhatsapp(win: Window): Promise<AmbientRecord[]> {
   const raw = parseJson<any>("wacli", await wacli("messages.list", ["--from-me", "--after", isoDate(win.since), "--before", isoDate(new Date(win.until.getTime() + 86_400_000)), "--limit", "2000", "--asc"]));
-  return arr(raw, "messages", "data", "results").map(whatsappRecord).filter((r): r is AmbientRecord => !!r && inWindow(win, r.ts));
+  // wacli 0.27 wraps results as { success, data: { messages } }.
+  return arr(raw?.data ?? raw, "messages", "data", "results").map(whatsappRecord).filter((r): r is AmbientRecord => !!r && inWindow(win, r.ts));
 }
 
 export const gmail: Adapter = {

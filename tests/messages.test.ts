@@ -47,3 +47,11 @@ test("HTML replies keep only your own words", async () => {
   expect(ownWords(html)).toBe("Got it, thanks! We'll join by Zoom.");
   expect(ownWords("nice! On Thu, Dec 3, 2026 at 2:11 PM Pat <p@x.com> wrote: their words")).toBe("nice!");
 });
+
+test("wacli 0.27 output shape: own messages with text only", async () => {
+  const { whatsappRecord } = await import("../src/adapters/messages.ts");
+  const mine = { ChatJID: "1@s.whatsapp.net", MsgID: "A1", Timestamp: "2026-12-08T18:35:50Z", FromMe: true, Text: "see you there" };
+  expect(whatsappRecord(mine)!.id).toBe("A1");
+  expect(whatsappRecord({ ...mine, Text: "" })).toBeNull();
+  expect(whatsappRecord({ ...mine, FromMe: false })).toBeNull();
+});
