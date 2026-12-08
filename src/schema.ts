@@ -11,8 +11,11 @@ export const PROVOCATIONS_MAX = 12;
 
 export interface DigestItem { text: string; sources: string[]; sensitive?: boolean }
 export interface Provocation { text: string; kind: "match" | "beyond"; ties_to: string[]; sources: string[] }
+export interface Evidence { id: string; text: string }
 export interface DigestBody {
   prompt_version: string;
+  /** Manual path only: the assistant's own evidence lines, cited as e1, e2, ... */
+  evidence?: Evidence[];
   sections: Record<Section, DigestItem[]>;
   provocations: Provocation[];
 }
@@ -29,7 +32,14 @@ export function validateDigest(x: unknown): { ok: true; digest: DigestBody } | {
   const d = x as any;
   if (!d || typeof d !== "object") return { ok: false, errors: ["reply is not a JSON object"] };
   if (d.prompt_version !== PROMPT_VERSION) errors.push(`prompt_version must be "${PROMPT_VERSION}" (got ${JSON.stringify(d.prompt_version)})`);
-  for (const k of Object.keys(d)) if (!["prompt_version", "sections", "provocations"].includes(k)) errors.push(`unexpected top-level field "${k}"`);
+  for (const k of Object.keys(d)) if (!["prompt_version", "sections", "provocations", "evidence"].includes(k)) errors.push(`unexpected top-level field "${k}"`);
+  if (d.evidence !== undefined) {
+    if (!Array.isArray(d.evidence)) errors.push("evidence must be a list");
+    else d.evidence.forEach((ev: any, i: number) => {
+      if (typeof ev?.id !== "string" || !SRC.test(ev.id)) errors.push(`evidence ${i + 1}: id must look like e1`);
+      if (typeof ev?.text !== "string" || !ev.text.trim()) errors.push(`evidence ${i + 1}: text is missing`);
+    });
+  }
   const secs = d.sections;
   if (!secs || typeof secs !== "object") errors.push("missing sections");
   else {

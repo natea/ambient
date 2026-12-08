@@ -5,7 +5,14 @@ import { latestPacket } from "./handoff.ts";
 export interface ImportResult { digestId: string; items: StoredItem[]; producer: string; promptVersion: string }
 
 /** Check an assistant's reply against the schema, link it to the packet it answers, and store it unshared. */
-export function importReply(store: Store, reply: string, opts: { packetId?: string; assistant?: string } = {}): ImportResult {
+export function importReply(store: Store, reply: string, opts: { packetId?: string; assistant?: string; manual?: boolean } = {}): ImportResult {
+  if (opts.manual) {
+    // No packet: items cite the assistant's own evidence lines, which stay with the digest body.
+    const body = parseReply(reply);
+    const producer = opts.assistant ?? "unnamed";
+    const digestId = saveDigest(store, body, { producer: `${producer} (manual)`, promptVersion: body.prompt_version });
+    return { digestId, items: loadItems(store, digestId), producer: `${producer} (manual)`, promptVersion: body.prompt_version };
+  }
   const p = opts.packetId
     ? (store.db.query("SELECT id, harvest_id, prompt_version, assistant, id_map FROM packets WHERE id=?").get(opts.packetId) as any)
     : latestPacket(store);

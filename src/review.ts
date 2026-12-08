@@ -49,8 +49,13 @@ export function addOwn(store: Store, digestId: string, section: string, text: st
 }
 
 export function sourcePreview(store: Store, it: StoredItem, max = 4): string[] {
+  let evidence: Map<string, string> | undefined;
   return it.sources.recordKeys.slice(0, max).map((k) => {
     if (k === "own:typed") return "you typed this item";
+    if (k.startsWith("evidence:")) {
+      evidence ??= new Map(((JSON.parse((store.db.query("SELECT body FROM digests WHERE id=?").get(it.digestId) as any)?.body ?? "{}").evidence ?? []) as any[]).map((e) => [e.id, e.text]));
+      return `assistant's evidence ${k.slice(9)}: ${evidence.get(k.slice(9)) ?? "(missing)"}`;
+    }
     const i = k.indexOf(":");
     const r = store.getRecord(k.slice(0, i), k.slice(i + 1));
     return r ? `${r.source} ${r.ts.slice(0, 10)} ${r.kind}: ${(r.title ?? r.text).replace(/\s+/g, " ").slice(0, 90)}` : k;

@@ -3,20 +3,42 @@
   "$id": "ambient/digest.schema.v1.json",
   "title": "Ambient digest v1",
   "type": "object",
-  "required": ["prompt_version", "sections", "provocations"],
+  "required": [
+    "prompt_version",
+    "sections",
+    "provocations"
+  ],
   "additionalProperties": false,
   "properties": {
-    "prompt_version": { "const": "v1" },
+    "prompt_version": {
+      "const": "v1"
+    },
     "sections": {
       "type": "object",
-      "required": ["projects", "interests", "offers", "needs", "open_questions"],
+      "required": [
+        "projects",
+        "interests",
+        "offers",
+        "needs",
+        "open_questions"
+      ],
       "additionalProperties": false,
       "properties": {
-        "projects": { "$ref": "#/$defs/section" },
-        "interests": { "$ref": "#/$defs/section" },
-        "offers": { "$ref": "#/$defs/section" },
-        "needs": { "$ref": "#/$defs/section" },
-        "open_questions": { "$ref": "#/$defs/section" }
+        "projects": {
+          "$ref": "#/$defs/section"
+        },
+        "interests": {
+          "$ref": "#/$defs/section"
+        },
+        "offers": {
+          "$ref": "#/$defs/section"
+        },
+        "needs": {
+          "$ref": "#/$defs/section"
+        },
+        "open_questions": {
+          "$ref": "#/$defs/section"
+        }
       }
     },
     "provocations": {
@@ -25,31 +47,97 @@
       "maxItems": 12,
       "items": {
         "type": "object",
-        "required": ["text", "kind", "ties_to", "sources"],
+        "required": [
+          "text",
+          "kind",
+          "ties_to",
+          "sources"
+        ],
         "additionalProperties": false,
         "properties": {
-          "text": { "type": "string", "minLength": 1, "maxLength": 300 },
-          "kind": { "enum": ["match", "beyond"] },
-          "ties_to": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/itemId" } },
-          "sources": { "$ref": "#/$defs/sources" }
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "kind": {
+            "enum": [
+              "match",
+              "beyond"
+            ]
+          },
+          "ties_to": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/itemId"
+            }
+          },
+          "sources": {
+            "$ref": "#/$defs/sources"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Manual path only (no packet): the assistant's own short evidence lines, which items cite as e1, e2, ...",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^e[0-9]+$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300
+          }
         }
       }
     }
   },
   "$defs": {
-    "itemId": { "type": "string", "pattern": "^(projects|interests|offers|needs|open_questions)\\.[1-5]$" },
-    "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^e[0-9]+$" } },
+    "itemId": {
+      "type": "string",
+      "pattern": "^(projects|interests|offers|needs|open_questions)\\.[1-5]$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^e[0-9]+$"
+      }
+    },
     "section": {
       "type": "array",
       "maxItems": 5,
       "items": {
         "type": "object",
-        "required": ["text", "sources"],
+        "required": [
+          "text",
+          "sources"
+        ],
         "additionalProperties": false,
         "properties": {
-          "text": { "type": "string", "minLength": 1, "maxLength": 400 },
-          "sources": { "$ref": "#/$defs/sources" },
-          "sensitive": { "type": "boolean" }
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "sources": {
+            "$ref": "#/$defs/sources"
+          },
+          "sensitive": {
+            "type": "boolean"
+          }
         }
       }
     }

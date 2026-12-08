@@ -29,9 +29,12 @@ export function saveDigest(store: Store, body: DigestBody, o: SaveOpts): string 
   const extractKeys = new Map<string, string[]>();
   if (o.harvestId) for (const x of loadExtracts(store, o.harvestId)) extractKeys.set(x.id, x.recordKeys);
 
+  // Manual path: the assistant's own evidence lines stand in for local records.
+  const evidence = new Set((body.evidence ?? []).map((e) => e.id));
   const link = (pids: string[]) => {
     const recordKeys: string[] = [], unknown: string[] = [];
     for (const p of pids) {
+      if (!o.idMap && evidence.has(p)) { recordKeys.push(`evidence:${p}`); continue; }
       const xid = o.idMap?.[p];
       if (!xid || !extractKeys.has(xid)) unknown.push(p);
       else recordKeys.push(...extractKeys.get(xid)!);

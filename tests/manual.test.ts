@@ -1,0 +1,34 @@
+import { test, expect } from "bun:test";
+import { Store } from "../src/store.ts";
+import { importReply } from "../src/importer.ts";
+import { sourcePreview } from "../src/review.ts";
+import { manualPrompt } from "../src/manual.ts";
+import { readFileSync } from "node:fs";
+
+const sample = JSON.parse(readFileSync(new URL("./fixtures/sample-reply.md", import.meta.url), "utf8").match(/```json\n([\s\S]*?)\n```/)![1]!);
+
+test("manual prompt carries the shared reduce prompt, the schema and the rules", () => {
+  const p = manualPrompt();
+  expect(p).not.toContain("{{");
+  expect(p).toContain('"prompt_version"');
+  expect(p).toContain("Don't act outward");
+  expect(p).toContain("Before you share anything");
+});
+
+test("manual import links items to the assistant's own evidence lines", () => {
+  const store = new Store(":memory:");
+  const ids = new Set<string>(JSON.stringify(sample).match(/e\d+/g)!);
+  const evidence = [...ids].map((id) => ({ id, text: `I worked on thing ${id}.` }));
+  const reply = "Here you go:\n```json\n" + JSON.stringify({ ...sample, evidence }) + "\n```\nPrivate next step: rest.";
+  const r = importReply(store, reply, { manual: true, assistant: "ChatGPT" });
+  expect(r.producer).toBe("ChatGPT (manual)");
+  expect(r.items.every((i) => i.status === "unshared")).toBe(true);
+  expect(r.items.every((i) => i.sources.unknown.length === 0)).toBe(true);
+  expect(sourcePreview(store, r.items[0]!)[0]).toMatch(/^assistant's evidence e\d+: I worked on/);
+});
+
+test("manual import without evidence marks items as sourceless", () => {
+  const store = new Store(":memory:");
+  const r = importReply(store, "```json\n" + JSON.stringify(sample) + "\n```", { manual: true });
+  expect(r.items.every((i) => i.sources.unknown.length > 0)).toBe(true);
+});

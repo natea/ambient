@@ -29,6 +29,10 @@ const COMMANDS: Record<string, { summary: string; run: (argv: string[]) => Promi
     summary: "Share approved items to the pilot page, or withdraw one",
     run: async (a) => (await import("./commands/share.ts")).run(parseArgs(a)),
   },
+  "manual-prompt": {
+    summary: "Print the manual prompt for people without the harvester",
+    run: async () => { console.log((await import("./manual.ts")).manualPrompt()); return 0; },
+  },
   synthesize: {
     summary: "Group synthesis over shared rows (capped, with commitment tests)",
     run: async (a) => (await import("./commands/synthesize.ts")).run(parseArgs(a)),

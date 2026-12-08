@@ -5,7 +5,9 @@ import { importReply } from "../importer.ts";
 import { InvalidDigest } from "../digest.ts";
 import { readClipboard } from "../tty.ts";
 
-const HELP = `Usage: ambient import [FILE] [--assistant NAME] [--packet ID]
+const HELP = `Usage: ambient import [FILE] [--assistant NAME] [--packet ID] [--manual]
+
+  --manual   The reply came from the manual prompt (no packet); items cite the assistant's own evidence.
 
 Import your assistant's reply (from FILE, or the clipboard when no file is given).
 The reply is checked against the digest schema and caps, each item is linked to its
@@ -18,7 +20,7 @@ export async function run(a: Args): Promise<number> {
   if (!reply.trim()) throw new Error("The reply is empty. Copy your assistant's whole reply, or pass a file.");
   const store = new Store();
   try {
-    const r = importReply(store, reply, { packetId: str(a, "packet"), assistant: str(a, "assistant") });
+    const r = importReply(store, reply, { packetId: str(a, "packet"), assistant: str(a, "assistant"), manual: !!a.flags.manual });
     const sourceless = r.items.filter((i) => i.sources.unknown.length);
     console.log(`Imported digest ${r.digestId} from ${r.producer} (prompt ${r.promptVersion}): ${r.items.length} items, all unshared.`);
     if (sourceless.length)
