@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ambient/digest.schema.v1.json",
+  "title": "Ambient digest v1",
+  "type": "object",
+  "required": ["prompt_version", "sections", "provocations"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt_version": { "const": "v1" },
+    "sections": {
+      "type": "object",
+      "required": ["projects", "interests", "offers", "needs", "open_questions"],
+      "additionalProperties": false,
+      "properties": {
+        "projects": { "$ref": "#/$defs/section" },
+        "interests": { "$ref": "#/$defs/section" },
+        "offers": { "$ref": "#/$defs/section" },
+        "needs": { "$ref": "#/$defs/section" },
+        "open_questions": { "$ref": "#/$defs/section" }
+      }
+    },
+    "provocations": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["text", "kind", "ties_to", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "kind": { "enum": ["match", "beyond"] },
+          "ties_to": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/itemId" } },
+          "sources": { "$ref": "#/$defs/sources" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "itemId": { "type": "string", "pattern": "^(projects|interests|offers|needs|open_questions)\\.[1-5]$" },
+    "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^e[0-9]+$" } },
+    "section": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["text", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "sources": { "$ref": "#/$defs/sources" },
+          "sensitive": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "description": "Items are referenced as <section>.<position>, 1-based, e.g. offers.2. At least half of the provocations must have kind 'beyond'."
+}

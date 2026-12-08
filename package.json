@@ -1,0 +1,16 @@
+{
+  "name": "ambient",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "ambient": "src/cli.ts" },
+  "scripts": {
+    "ambient": "bun src/cli.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  }
+}

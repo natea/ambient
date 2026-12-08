@@ -1,0 +1,18 @@
+# ambient
+
+Harvest your own recent output on your own Mac, hand a reviewed context packet to the assistant you already use, review what comes back, and share only what you approve.
+
+Part of the ambient discovery pilot (OpenSpec change `add-ambient-discovery-pilot` in natea/agentvillage).
+
+```sh
+bun install
+bun run ambient harvest            # last 14 days from the sources you turn on
+bun run ambient handoff            # review extracts, copy the packet for your assistant
+bun run ambient import             # paste your assistant's reply back (from the clipboard)
+bun run ambient review             # approve, edit, drop, or add items
+bun run ambient share --as NAME --to file:PATH
+bun run ambient digest             # optional: built-in digest via `claude -p` (fallback and baseline)
+bun test
+```
+
+Data lives in `~/Library/Application Support/ambient/` (owner-only). Nothing leaves the Mac except the packet you hand to your assistant, text sent to the LLM you configured, and items you approve for sharing; each is logged (`ambient share --log`).
