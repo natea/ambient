@@ -8,7 +8,22 @@ import type { Adapter, SourceSettings } from "./types.ts";
 import { gogAccountReadOnly } from "./gcal.ts";
 
 /** Drop quoted history and signatures: everything from the first "On ... wrote:" or ">" block. */
+/** HTML mail bodies: drop the quoted part (Gmail, Superhuman, Outlook markers), then keep plain text. */
+export function htmlToText(html: string): string {
+  const cut = html.search(/<(div|blockquote)[^>]*class=["'][^"']*(gmail_quote|gmail_attr)|<blockquote|<div[^>]*id=["']?(appendonsend|divRplyFwdMsg)/i);
+  return (cut >= 0 ? html.slice(0, cut) : html)
+    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<br\s*\/?>|<\/(div|p|li|tr|h\d)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+}
+
 export function ownWords(body: string): string {
+  if (/<(div|p|br|span|html)\b/i.test(body)) body = htmlToText(body);
+  // A reply header can sit mid-line when the client wrapped it; cut there too.
+  const inline = body.search(/\bOn [^\n]{5,200}? wrote:|-{5,} ?Forwarded message|-{2,} ?Original Message/i);
+  if (inline >= 0) body = body.slice(0, inline);
   const lines = body.replace(/\r\n/g, "\n").split("\n");
   const out: string[] = [];
   for (const l of lines) {
@@ -44,13 +59,14 @@ export function gmailRecord(m: any, me: string): AmbientRecord | null {
 export async function collectGmail(win: Window, s: SourceSettings): Promise<AmbientRecord[]> {
   if (!s.handle) throw new Error("gmail: set your own address first (ambient harvest --handle gmail=<you@example.com>)");
   const acct = ["--account", s.handle];
-  const found = parseJson<any>("gog", await gog("gmail.search", [...acct, `from:me newer_than:${daysIn(win)}d`, "--all", "--max", "500"]));
+  const found = parseJson<any>("gog", await gog("gmail.messages.search", [...acct, `from:me newer_than:${daysIn(win)}d`, "--all", "--max", "500"]));
   const out: AmbientRecord[] = [];
   for (const hit of arr(found, "messages", "threads", "results")) {
     const id = hit.id ?? hit.messageId;
     if (!id) continue;
     const m = parseJson<any>("gog", await gog("gmail.get", [...acct, String(id), "--format", "full"]));
-    const r = gmailRecord(m?.message ?? m, s.handle);
+    // gog returns { message, headers, body }: the decoded body and headers sit beside the raw message.
+    const r = gmailRecord(m?.message ? { ...m.message, ...(m.headers ?? {}), body: m.body } : m, s.handle);
     if (r && inWindow(win, r.ts)) out.push(r);
   }
   return out;

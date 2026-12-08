@@ -40,3 +40,10 @@ test("gog gmail send is refused", () => {
 test("signatures and forwarded headers are cut", () => {
   expect(ownWords("Sounds good\n--\nNate Aune\nCEO")).toBe("Sounds good");
 });
+
+test("HTML replies keep only your own words", async () => {
+  const { ownWords } = await import("../src/adapters/messages.ts");
+  const html = `<div class="sh-color">Got it, thanks! We&#39;ll join by Zoom.</div><br><br><div class='gmail_quote sh-color'>On Tue, Dec 08 Someone &lt;a@b.c&gt; wrote:<blockquote>their text</blockquote></div>`;
+  expect(ownWords(html)).toBe("Got it, thanks! We'll join by Zoom.");
+  expect(ownWords("nice! On Thu, Dec 3, 2026 at 2:11 PM Pat <p@x.com> wrote: their words")).toBe("nice!");
+});

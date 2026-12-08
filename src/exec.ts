@@ -43,14 +43,14 @@ export function parseJson<T = unknown>(bin: string, out: string): T {
 // ---- gog (Gmail + Calendar), read-only by construction ----
 
 /** The only gog commands the harvester may run (design decision 4). */
-export const GOG_ALLOWED = ["gmail.search", "gmail.get", "calendar.events", "calendar.freebusy"] as const;
+export const GOG_ALLOWED = ["gmail.messages.search", "gmail.get", "calendar.events", "calendar.freebusy"] as const;
 
 export function gogArgs(command: string, args: string[]): string[] {
   if (!(GOG_ALLOWED as readonly string[]).includes(command))
     throw new ReadOnlyViolation(`gog ${command.replace(".", " ")} is not on the read-only allow-list (${GOG_ALLOWED.join(", ")})`);
-  const [group, sub] = command.split(".") as [string, string];
+  const path = command.split(".");
   return ["--gmail-no-send", `--enable-commands-exact=${GOG_ALLOWED.join(",")}`, "--json", "--no-input",
-    group, sub, ...args];
+    ...path, ...args];
 }
 
 export async function gog(command: string, args: string[]) {
@@ -67,8 +67,8 @@ export function wacliArgs(command: string, args: string[]): string[] {
   if (!(WACLI_ALLOWED as readonly string[]).includes(command))
     throw new ReadOnlyViolation(`wacli ${command.replace(".", " ")} is not allowed; the harvester only lists your own messages`);
   if (!args.includes("--from-me")) throw new ReadOnlyViolation("wacli messages list must pass --from-me");
-  const [group, sub] = command.split(".") as [string, string];
-  return ["--read-only", "--json", group, sub, ...args];
+  const path = command.split(".");
+  return ["--read-only", "--json", ...path, ...args];
 }
 
 export async function wacli(command: string, args: string[]) {

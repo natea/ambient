@@ -3,7 +3,8 @@ import { claudeCode } from "./claude-code.ts";
 import { granola } from "./granola.ts";
 import { chrome } from "./chrome.ts";
 import { gcal } from "./gcal.ts";
-import { x, reddit, linkedin } from "./social.ts";
+import { x, reddit } from "./social.ts";
+import { linkedin } from "./linkedin.ts";
 import { gmail, whatsapp } from "./messages.ts";
 
 /** Every supported source. A source missing here would be silently skipped, so all are listed. */

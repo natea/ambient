@@ -1,10 +1,10 @@
-// X, Reddit and LinkedIn: the person's own public posts, by their own handle, via scrape-creators-pp-cli.
+// X and Reddit: the person's own public posts, by their own handle, via scrape-creators-pp-cli.
 // Off by default (paid API). Anything not authored by the handle is dropped.
 //
 // Coverage differs by network:
 //   X:        twitter list-usertweets --handle (the user's own timeline)
 //   Reddit:   reddit list-search "author:<handle>" (no per-user endpoint; results are filtered to the author)
-//   LinkedIn: linkedin list-profile --url; uses recent posts only if the profile payload includes them
+//   LinkedIn moved to ./linkedin.ts (own signed-in session).
 
 import type { AmbientRecord, SourceKey } from "../record.ts";
 import { run, parseJson, which } from "../exec.ts";
@@ -57,24 +57,13 @@ export function redditRecords(raw: unknown, handle: string, win: Window): Ambien
   });
 }
 
-export function linkedinRecords(raw: any, win: Window): AmbientRecord[] {
-  return arr(raw, "recentPosts", "posts", "activity", "data.posts").flatMap((p: any) => {
-    const ts = toTs(p.datePublished ?? p.date ?? p.postedAt ?? p.created_at);
-    const text = p.text ?? p.description ?? p.commentary ?? p.title;
-    if (!ts || !text || !inWindow(win, ts) || p.isRepost || p.reshared) return [];
-    return [{ source: "linkedin", id: String(p.id ?? p.url ?? ts), ts, author: "self" as const, kind: "post", text }];
-  });
-}
-
 async function collect(source: SourceKey, win: Window, s: SourceSettings): Promise<AmbientRecord[]> {
   if (!s.handle) throw new Error(`${source}: set your own handle first (ambient harvest --handle ${source}=<you>)`);
   if (source === "x")
     return tweetRecords(parseJson(BIN, await run(BIN, ["twitter", "list-usertweets", "--handle", norm(s.handle), ...G], { hint: HINT })), s.handle, win);
   if (source === "reddit")
     return redditRecords(parseJson(BIN, await run(BIN, ["reddit", "list-search", "--query", `author:${norm(s.handle)}`, "--sort", "new", "--timeframe", "month", ...G], { hint: HINT })), s.handle, win);
-  const url = s.handle.startsWith("http") ? s.handle : `https://www.linkedin.com/in/${norm(s.handle)}`;
-  const recs = linkedinRecords(parseJson(BIN, await run(BIN, ["linkedin", "list-profile", "--url", url, ...G], { hint: HINT })), win);
-  return recs;
+  throw new Error(`${source} is not collected through Scrape Creators`);
 }
 
 const make = (source: SourceKey, label: string): Adapter => ({
@@ -90,4 +79,3 @@ const make = (source: SourceKey, label: string): Adapter => ({
 
 export const x = make("x", "X/Twitter posts (your handle)");
 export const reddit = make("reddit", "Reddit posts and comments (your handle)");
-export const linkedin = make("linkedin", "LinkedIn posts (your profile)");

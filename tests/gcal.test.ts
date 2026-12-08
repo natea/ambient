@@ -35,7 +35,7 @@ test("gog runs read-only: send guard, exact allow-list, and create is refused", 
   const a = gogArgs("calendar.events", ["--from", "2026-12-01"]);
   expect(a).toContain("--gmail-no-send");
   expect(a.find((x) => x.startsWith("--enable-commands-exact="))).toBe(
-    "--enable-commands-exact=gmail.search,gmail.get,calendar.events,calendar.freebusy");
+    "--enable-commands-exact=gmail.messages.search,gmail.get,calendar.events,calendar.freebusy");
   expect(() => gogArgs("calendar.create", [])).toThrow(ReadOnlyViolation);
   expect(() => gogArgs("gmail.send", [])).toThrow(ReadOnlyViolation);
 });
