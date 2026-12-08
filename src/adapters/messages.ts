@@ -56,16 +56,26 @@ export function gmailRecord(m: any, me: string): AmbientRecord | null {
   return { source: "gmail", id: String(m.id), ts, author: "self", kind: "sent-message", title: header(m, "Subject"), text: body, thread: m.threadId };
 }
 
+/** Google's API returns the odd 5xx or rate limit; try a call up to three times before giving up. */
+async function withRetry<T>(f: () => Promise<T>, tries = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try { return await f(); } catch (e) {
+      if (i >= tries || !/\b(5\d\d|429)\b|circuit breaker|rateLimit/i.test(String((e as Error)?.message ?? e))) throw e;
+      await Bun.sleep(2000 * i);
+    }
+  }
+}
+
 export async function collectGmail(win: Window, s: SourceSettings): Promise<AmbientRecord[]> {
   if (!s.handle) throw new Error("gmail: set your own address first (ambient harvest --handle gmail=<you@example.com>)");
   const acct = ["--account", s.handle];
-  const found = parseJson<any>("gog", await gog("gmail.messages.search", [...acct, `from:me newer_than:${daysIn(win)}d`, "--all", "--max", "500"]));
+  const found = parseJson<any>("gog", await withRetry(() => gog("gmail.messages.search", [...acct, `from:me newer_than:${daysIn(win)}d`, "--all", "--max", "500"])));
   const out: AmbientRecord[] = [];
   for (const hit of arr(found, "messages", "threads", "results")) {
     const id = hit.id ?? hit.messageId;
     if (!id) continue;
     // A message can vanish between search and read (deleted draft, undone send): skip it, don't fail the source.
-    const got = await gog("gmail.get", [...acct, String(id), "--format", "full"]).catch((e) => {
+    const got = await withRetry(() => gog("gmail.get", [...acct, String(id), "--format", "full"])).catch((e) => {
       if (/404|notFound|not found/i.test(String(e?.message ?? e))) return null;
       throw e;
     });
