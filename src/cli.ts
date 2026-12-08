@@ -5,6 +5,10 @@
 import { parseArgs } from "./args.ts";
 
 const COMMANDS: Record<string, { summary: string; run: (argv: string[]) => Promise<number> }> = {
+  connect: {
+    summary: "Connect a source that needs a sign-in (granola)",
+    run: async (a) => (await import("./commands/connect.ts")).run(parseArgs(a)),
+  },
   harvest: {
     summary: "Collect your own recent output from connected sources into the local store",
     run: async (a) => (await import("./commands/harvest.ts")).run(parseArgs(a)),
