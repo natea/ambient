@@ -24,15 +24,21 @@ export interface HarvestReport {
 }
 
 /** Records whose ts falls outside the window never reach the store (personal-context-harvest spec). */
-export async function harvest(store: Store, win: Window, settings: Record<string, SourceSettings>, adapters: Adapter[] = ADAPTERS): Promise<HarvestReport> {
+/** Called as each source starts and finishes, so a long harvest is not silent. */
+export type Progress = (line: string) => void;
+
+export async function harvest(store: Store, win: Window, settings: Record<string, SourceSettings>, adapters: Adapter[] = ADAPTERS, progress: Progress = () => {}): Promise<HarvestReport> {
   const id = `h-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   const report: HarvestReport = { id, since: isoDate(win.since), until: isoDate(win.until), sources: [] };
   for (const a of adapters) {
     const s = settings[a.source] ?? { enabled: a.defaultEnabled };
     const base = { source: a.source, label: a.label, records: 0 };
     if (!s.enabled) { report.sources.push({ ...base, status: "off" }); continue; }
+    const t0 = Date.now();
+    const secs = () => `${Math.round((Date.now() - t0) / 1000)}s`;
+    progress(`  ${a.source}: reading${a.source === "slack" && s.workspaces?.length ? ` ${s.workspaces.join(", ")}` : ""}...`);
     const av = await a.available(s).catch((e) => ({ ok: false, missing: String(e?.message ?? e) }));
-    if (!av.ok) { report.sources.push({ ...base, status: "unavailable", error: av.missing }); continue; }
+    if (!av.ok) { report.sources.push({ ...base, status: "unavailable", error: av.missing }); progress(`  ${a.source}: unavailable (${av.missing})`); continue; }
     try {
       const recs = (await a.collect(win, s)).filter((r) => {
         const t = new Date(r.ts);
@@ -41,8 +47,11 @@ export async function harvest(store: Store, win: Window, settings: Record<string
       store.putRecords(recs, id);
       const threads = new Set(recs.map((r) => r.thread).filter(Boolean));
       report.sources.push({ ...base, status: "ok", records: recs.length, ...(threads.size ? { sessions: threads.size } : {}) });
+      progress(`  ${a.source}: ${recs.length} records (${secs()})`);
     } catch (e: any) {
-      report.sources.push({ ...base, status: "failed", error: String(e?.message ?? e).split("\n")[0]!.slice(0, 300) });
+      const error = String(e?.message ?? e).split("\n")[0]!.slice(0, 300);
+      report.sources.push({ ...base, status: "failed", error });
+      progress(`  ${a.source}: FAILED after ${secs()}: ${error}`);
     }
   }
   for (const [src, why] of Object.entries(NOT_YET))

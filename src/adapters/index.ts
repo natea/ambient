@@ -6,9 +6,10 @@ import { gcal } from "./gcal.ts";
 import { x, reddit } from "./social.ts";
 import { linkedin } from "./linkedin.ts";
 import { gmail, whatsapp } from "./messages.ts";
+import { slack } from "./slack.ts";
 
 /** Every supported source. A source missing here would be silently skipped, so all are listed. */
-export const ADAPTERS: Adapter[] = [claudeCode, granola, chrome, gcal, x, reddit, linkedin, gmail, whatsapp];
+export const ADAPTERS: Adapter[] = [claudeCode, granola, chrome, gcal, x, reddit, linkedin, gmail, whatsapp, slack];
 
 /** Sources the spec names that have no v0 adapter yet. They are reported, not hidden. */
 export const NOT_YET: Record<string, string> = {

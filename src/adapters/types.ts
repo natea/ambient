@@ -7,6 +7,8 @@ export interface SourceSettings {
   handle?: string;
   /** Message sources only: include other people's messages as thread context (never shared). */
   threadContext?: boolean;
+  /** Slack only: workspaces the person enabled after the policy note. Others are never read. */
+  workspaces?: string[];
 }
 
 export interface Availability {

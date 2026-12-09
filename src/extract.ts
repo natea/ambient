@@ -76,25 +76,43 @@ export function drafts(records: AmbientRecord[]): Draft[] {
   }
 
   // Posts and own messages: one extract each.
-  for (const src of ["x", "reddit", "linkedin", "gmail", "whatsapp"])
+  for (const src of ["x", "reddit", "linkedin", "gmail", "whatsapp", "slack"])
     for (const r of bySource.get(src) ?? [])
-      out.push({ source: src, text: `${day(r.ts)} ${src === "gmail" || src === "whatsapp" ? "you wrote" : "you posted"}${r.title && src !== "gmail" ? ` "${r.title}"` : ""}: ${oneLine(r.text)}`, records: [r] });
+      out.push({ source: src, text: `${day(r.ts)} ${src === "gmail" || src === "whatsapp" || src === "slack" ? "you wrote" : "you posted"}${r.title && src !== "gmail" ? ` "${r.title}"` : ""}: ${oneLine(r.text)}`, records: [r] });
 
   return out;
 }
 
-export async function buildExtracts(store: Store, harvestId: string, opts: { llm?: Llm } = {}): Promise<Extract[]> {
+/** How many `claude -p` condense calls run at once. */
+export const CONDENSE_CONCURRENCY = 4;
+
+export async function buildExtracts(store: Store, harvestId: string, opts: { llm?: Llm; progress?: (line: string) => void } = {}): Promise<Extract[]> {
   const ds = drafts(store.recordsForHarvest(harvestId));
+  const texts = ds.map((d) => redact(d.text));
+  const long = texts.map((t, i) => (words(t) > LONG_WORDS ? i : -1)).filter((i) => i >= 0);
+  const say = opts.progress ?? (() => {});
+  if (long.length) {
+    if (opts.llm) {
+      say(`Condensing ${long.length} long extracts (of ${ds.length}) with your LLM, ${CONDENSE_CONCURRENCY} at a time...`);
+      const t0 = Date.now();
+      let done = 0, next = 0;
+      const worker = async () => {
+        while (next < long.length) {
+          const i = long[next++]!;
+          texts[i] = redact(await condense(opts.llm!, ds[i]!.source, texts[i]!).catch(() => cutWords(texts[i]!, LONG_WORDS)));
+          done++;
+          if (done === long.length || done % 5 === 0) say(`  condensed ${done}/${long.length} (${Math.round((Date.now() - t0) / 1000)}s)`);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(CONDENSE_CONCURRENCY, long.length) }, worker));
+    } else {
+      for (const i of long) texts[i] = redact(cutWords(texts[i]!, LONG_WORDS));
+    }
+  }
   const out: Extract[] = [];
   let n = 0;
-  for (const d of ds) {
-    let text = redact(d.text);
-    if (words(text) > LONG_WORDS) {
-      text = opts.llm
-        ? await condense(opts.llm, d.source, text).catch(() => cutWords(text, LONG_WORDS))
-        : cutWords(text, LONG_WORDS);
-      text = redact(text);
-    }
+  ds.forEach((d, i) => {
+    let text = texts[i]!;
     const flagged = text.startsWith("[sensitive]");
     text = text.replace(/^\[sensitive\]\s*/, "");
     const sensitive = [...new Set([...sensitiveTopics(d.records.map((r) => r.text).join(" ") + " " + text, text), ...(flagged ? ["flagged"] : [])])];
@@ -102,7 +120,7 @@ export async function buildExtracts(store: Store, harvestId: string, opts: { llm
       id: `x${++n}`, harvestId, source: d.source, text, words: words(text), sensitive,
       recordKeys: d.records.map(key), included: sensitive.length === 0,
     });
-  }
+  });
   saveExtracts(store, harvestId, out);
   return out;
 }

@@ -24,7 +24,7 @@ export async function run(a: Args): Promise<number> {
   const harvestId = str(a, "harvest") ?? store.latestHarvestId();
   if (!harvestId) throw new Error("No harvest yet. Run `ambient harvest` first.");
   let xs = loadExtracts(store, harvestId);
-  if (!xs.length) xs = await buildExtracts(store, harvestId, { llm });
+  if (!xs.length) xs = await buildExtracts(store, harvestId, { llm, progress: (l) => console.error(l) });
   const rep = JSON.parse((store.db.query("SELECT report FROM harvests WHERE id=?").get(harvestId) as any).report) as HarvestReport;
   const packet = buildPacket(xs, { limit: str(a, "words") ? Number(str(a, "words")) : undefined, missing: missingSources(rep), window: `${rep.since} to ${rep.until}` });
   console.error(`Running the built-in digest with ${llm.name} over ${Object.keys(packet.idMap).length} extracts...`);

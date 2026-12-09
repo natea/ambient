@@ -55,7 +55,7 @@ export async function run(a: Args): Promise<number> {
   const harvestId = str(a, "harvest") ?? store.latestHarvestId();
   if (!harvestId) throw new Error("No harvest yet. Run `ambient harvest` first.");
   let xs = loadExtracts(store, harvestId);
-  if (!xs.length) xs = await buildExtracts(store, harvestId, { llm: llmFrom(loadConfig().llm) });
+  if (!xs.length) xs = await buildExtracts(store, harvestId, { llm: llmFrom(loadConfig().llm), progress: (l) => console.error(l) });
   xs = applyReview(store, harvestId, xs, { dropSources: csv(a, "drop-source"), drop: csv(a, "drop"), include: csv(a, "include") });
   if (a.flags.list) { printExtracts(xs); return 0; }
   if (interactive() && !a.flags.yes) xs = await reviewLoop(store, harvestId, xs);

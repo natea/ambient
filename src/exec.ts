@@ -77,3 +77,22 @@ export async function wacli(command: string, args: string[]) {
     env: { WACLI_READONLY: "1" },
   });
 }
+
+// ---- slackdump (Slack), read-only by construction ----
+
+/** The only slackdump commands the harvester may run. Sign-in (`workspace new`) is the person's own step. */
+export const SLACKDUMP_ALLOWED = ["search.messages", "workspace.list"] as const;
+
+export function slackdumpArgs(command: string, args: string[]): string[] {
+  if (!(SLACKDUMP_ALLOWED as readonly string[]).includes(command))
+    throw new ReadOnlyViolation(`slackdump ${command.replace(".", " ")} is not allowed; the harvester only searches your own messages (${SLACKDUMP_ALLOWED.join(", ")})`);
+  if (command === "search.messages" && !/(^|\s)from:me(\s|$)/.test(args.at(-1) ?? ""))
+    throw new ReadOnlyViolation("slackdump search messages must search from:me");
+  return [...command.split("."), ...args];
+}
+
+export async function slackdump(command: string, args: string[]) {
+  return run("slackdump", slackdumpArgs(command, args), {
+    hint: "Install Slackdump (https://github.com/rusq/slackdump/releases) and sign in with `slackdump workspace new <name>`.",
+  });
+}

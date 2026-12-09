@@ -29,5 +29,6 @@ export const SOURCES = [
   "linkedin",
   "gmail",
   "whatsapp",
+  "slack",
 ] as const;
 export type SourceKey = (typeof SOURCES)[number];
