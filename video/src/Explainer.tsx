@@ -1,8 +1,10 @@
 import React from "react";
+import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Sequence,
   interpolate,
+  staticFile,
   spring,
   useCurrentFrame,
   useVideoConfig,
@@ -1135,6 +1137,8 @@ export const Explainer: React.FC = () => {
   };
   return (
     <AbsoluteFill style={{ background: C.bg }}>
+      {/* "Beauty Flow" by Kevin MacLeod (incompetech.com), CC BY 4.0. Trimmed to 70s with fades in public/. */}
+      <Audio src={staticFile("beauty-flow.mp3")} volume={0.7} />
       {seq(T.title, <TitleScene />, false)}
       {seq(T.probA, <ProblemScattered />)}
       {seq(T.probB, <ProblemGroup />)}
