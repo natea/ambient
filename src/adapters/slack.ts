@@ -27,6 +27,25 @@ export function parseWorkspaceList(out: string): string[] {
   return names;
 }
 
+/**
+ * Sign-in problems from `slackdump workspace list -a`, by workspace name. That table has an
+ * "error" column, filled when Slack refuses the saved sign-in (for example when it has expired).
+ */
+export function parseWorkspaceErrors(out: string): Map<string, string> {
+  const lines = out.split("\n");
+  const h = lines.findIndex((l) => /^C\s+name\s+filename/.test(l));
+  const errors = new Map<string, string>();
+  if (h < 0) return errors;
+  const col = lines[h]!.indexOf("error");
+  for (const l of lines.slice(h + 2)) {
+    const m = l.match(/^[*\s]\s+(\S+)\s+\S+\.bin\b/);
+    if (!m) continue;
+    const err = col >= 0 ? l.slice(col).trim() : "";
+    if (err) errors.set(m[1]!, err);
+  }
+  return errors;
+}
+
 /** Slack markup to plain text. Mentions of other people become "@someone" so their ids don't travel. */
 export function slackText(t: string): string {
   return t
@@ -129,6 +148,11 @@ export async function slackAvailable(s: SourceSettings): Promise<Availability> {
   const have = parseWorkspaceList(await slackdump("workspace.list", []));
   const gone = want.filter((w) => !have.includes(w));
   if (gone.length) return { ok: false, missing: `not signed in to ${gone.join(", ")} in Slackdump: ambient setup --source slack` };
+  // A saved sign-in can still be expired. Ask Slack; if that check itself can't run, let the harvest report it.
+  let errors = new Map<string, string>();
+  try { errors = parseWorkspaceErrors(await slackdump("workspace.list", ["-a"])); } catch {}
+  const bad = want.filter((w) => errors.has(w));
+  if (bad.length) return { ok: false, missing: `Slack sign-in for ${bad.join(", ")} has expired or was refused: ambient setup --source slack` };
   return { ok: true };
 }
 

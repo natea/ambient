@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setExecImpl, slackdumpArgs, ReadOnlyViolation } from "../src/exec.ts";
-import { collectSlack, parseWorkspaceList, readSearchArchive, setMakeTempDir, slackAvailable, slackText } from "../src/adapters/slack.ts";
+import { collectSlack, parseWorkspaceErrors, parseWorkspaceList, readSearchArchive, setMakeTempDir, slackAvailable, slackText } from "../src/adapters/slack.ts";
 import { makeWindow } from "../src/window.ts";
 
 const ME = "UME0001";
@@ -69,6 +69,8 @@ test("Slack markup becomes plain text and other people's ids are dropped", () =>
 
 test("slackdump runs only search messages (from:me) and workspace list", () => {
   expect(slackdumpArgs("workspace.list", [])).toEqual(["workspace", "list"]);
+  expect(slackdumpArgs("workspace.list", ["-a"])).toEqual(["workspace", "list", "-a"]);
+  expect(() => slackdumpArgs("workspace.list", ["-cache-dir", "/x"])).toThrow(ReadOnlyViolation);
   expect(slackdumpArgs("search.messages", ["-workspace", "w", "from:me after:2026-12-01"])).toEqual(["search", "messages", "-workspace", "w", "from:me after:2026-12-01"]);
   for (const c of ["workspace.new", "workspace.del", "workspace.select", "export", "dump", "archive", "search.all", "search.files"])
     expect(() => slackdumpArgs(c, [])).toThrow(ReadOnlyViolation);
@@ -80,6 +82,19 @@ test("workspace list output is parsed", () => {
   expect(parseWorkspaceList(out)).toEqual(["jazkarta", "other"]);
 });
 
+// Slackdump 4.6.0's `workspace list -a`: an expired sign-in fills the error column.
+const LIST_ALL = `Slackdump 4.6.0
+C name     filename     modified            team      user  error
+- ----     --------     --------            ----      ----  -----
+* one      one.bin      2026-12-09 16:38:35 Team One  nate
+  two      two.bin      2026-12-01 10:00:00                 authentication error: slack server error: 403 Forbidden
+`;
+
+test("workspace list -a: expired sign-ins are found by name", () => {
+  expect([...parseWorkspaceErrors(LIST_ALL)]).toEqual([["two", "authentication error: slack server error: 403 Forbidden"]]);
+  expect(parseWorkspaceErrors("no table here").size).toBe(0);
+});
+
 let calls: string[][] = [];
 let lastDir = "";
 beforeEach(() => {
@@ -89,6 +104,7 @@ beforeEach(() => {
     // Only Slackdump is faked. Any other tool (for example gog, when `--sources` checks every source) fails.
     if (bin !== "slackdump") return { stdout: "", stderr: `${bin} is not faked in this test`, code: 1 };
     calls.push([bin, ...args]);
+    if (args[0] === "workspace" && args[2] === "-a") return { stdout: LIST_ALL, stderr: "", code: 0 };
     if (args[0] === "workspace") return { stdout: "=> one (file: one.bin, last modified: x)\n   two (file: two.bin, last modified: x)\n", stderr: "", code: 0 };
     const out = args[args.indexOf("-o") + 1]!;
     mkdirSync(out, { recursive: true });
@@ -119,6 +135,14 @@ test("availability: no workspace enabled, or enabled but not signed in", async (
   const r = await slackAvailable({ enabled: true, workspaces: ["three"] });
   expect(r.ok).toBe(false);
   expect(r.missing).toContain("three");
+});
+
+test("availability: a saved but expired sign-in is not ready, and says how to fix it", async () => {
+  const r = await slackAvailable({ enabled: true, workspaces: ["one", "two"] });
+  expect(r.ok).toBe(false);
+  expect(r.missing).toContain("two");
+  expect(r.missing).not.toContain("one,");
+  expect(r.missing).toContain("ambient setup --source slack");
 });
 
 test("enabling a workspace needs confirmation of the policy note", async () => {

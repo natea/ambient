@@ -170,6 +170,13 @@ async function signInStep(src: string, cfg: Config) {
       return;
     case "slack": {
       if (!which("slackdump")) { console.log("  Slackdump is not installed yet."); return; }
+      // Workspaces already enabled: their policy was confirmed before, so a fresh sign-in only needs a yes.
+      const enabled = cfg.sources.slack?.workspaces ?? [];
+      for (const w of enabled) {
+        if (await yes(`  Sign in to ${w} again (Slackdump asks to replace the old sign-in)?`, true))
+          await signIn("slackdump", ["workspace", "new", w]);
+      }
+      if (enabled.length && !(await yes("  Add another workspace?", false))) return;
       console.log(`\n${SLACK_POLICY_NOTE}\n`);
       const name = await ask("  A short name for the workspace (letters, numbers, dashes): ");
       if (!/^[\w.-]+$/.test(name)) { console.log("  Skipped: that name has characters Slackdump can't use."); return; }

@@ -97,6 +97,9 @@ export const SLACKDUMP_ALLOWED = ["search.messages", "workspace.list"] as const;
 export function slackdumpArgs(command: string, args: string[]): string[] {
   if (!(SLACKDUMP_ALLOWED as readonly string[]).includes(command))
     throw new ReadOnlyViolation(`slackdump ${command.replace(".", " ")} is not allowed; the harvester only searches your own messages (${SLACKDUMP_ALLOWED.join(", ")})`);
+  // `workspace list -a` asks Slack who each saved sign-in belongs to: read-only, and how expiry shows up.
+  if (command === "workspace.list" && !(args.length === 0 || (args.length === 1 && args[0] === "-a")))
+    throw new ReadOnlyViolation("slackdump workspace list takes no options except -a");
   if (command === "search.messages" && !/(^|\s)from:me(\s|$)/.test(args.at(-1) ?? ""))
     throw new ReadOnlyViolation("slackdump search messages must search from:me");
   return [...command.split("."), ...args];
