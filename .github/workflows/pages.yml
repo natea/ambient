@@ -39,7 +39,7 @@ jobs:
           cp -R site/. _site/
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Build the docs (MkDocs Material)
         run: uvx --with mkdocs-material mkdocs build --site-dir _site/docs
