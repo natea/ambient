@@ -9,13 +9,15 @@ site_dir: _site/docs
 strict: true
 
 nav:
-  - Home: index.md
+  - ambient home: https://natea.github.io/ambient/
+  - Docs home: index.md
   - Start here: getting-started.md
   - Walkthrough: walkthrough.md
   - Setting up sources: sources.md
 
 theme:
   name: material
+  font: false
   features:
     - navigation.instant
     - navigation.top
@@ -26,18 +28,24 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: deep orange
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: deep orange
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Light mode
+
+extra:
+  homepage: https://natea.github.io/ambient/
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - search

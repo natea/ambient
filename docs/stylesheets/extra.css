@@ -1,0 +1,62 @@
+/* Match the landing page: teal field, off-white ground, Bricolage Grotesque headings. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --md-text-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ambient-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0f5c52;
+  --md-primary-fg-color--light: #12806d;
+  --md-primary-fg-color--dark: #0a453d;
+  --md-primary-bg-color: #f2f7f5;
+  --md-primary-bg-color--light: #bcd8d1;
+  --md-accent-fg-color: #12806d;
+  --md-accent-fg-color--transparent: rgba(18, 128, 109, .1);
+  --md-default-bg-color: #f3f4f1;
+  --md-default-fg-color: #1b2230;
+  --md-typeset-color: #1b2230;
+  --md-typeset-a-color: #0b6656;
+  --md-code-bg-color: #e7eae4;
+  --md-footer-bg-color: #0f5c52;
+  --md-footer-bg-color--dark: #0a453d;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0c3d37;
+  --md-primary-fg-color--light: #12806d;
+  --md-primary-fg-color--dark: #082b27;
+  --md-primary-bg-color: #eef6f3;
+  --md-primary-bg-color--light: #a5c9c0;
+  --md-accent-fg-color: #3fc4a4;
+  --md-accent-fg-color--transparent: rgba(63, 196, 164, .1);
+  --md-default-bg-color: #0e1412;
+  --md-default-fg-color: #e9efec;
+  --md-typeset-color: #e9efec;
+  --md-typeset-a-color: #7fdcc4;
+  --md-code-bg-color: #161e1b;
+  --md-footer-bg-color: #0c3d37;
+  --md-footer-bg-color--dark: #082b27;
+}
+
+/* Display type for the title and headings */
+.md-header__topic:first-child,
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--ambient-display);
+  letter-spacing: -.02em;
+}
+.md-header__topic:first-child { font-weight: 700; }
+.md-typeset h1 { font-weight: 700; color: var(--md-typeset-color); }
+.md-typeset h2 { font-weight: 700; }
+.md-typeset h3 { font-weight: 650; }
+
+::selection { background: #c8f0de; color: #0a2f29; }
