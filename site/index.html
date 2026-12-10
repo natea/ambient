@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ambient</title>
-<meta name="description" content="Find what a small group has in common from each person's own recent work, without anyone handing over their raw data.">
+<meta name="description" content="Help a community find what it could do together, from each person's own recent work, without anyone handing over their raw data.">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -138,6 +138,54 @@
   .next p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
   @media (max-width: 780px) { .next { grid-template-columns: 1fr; } }
 
+  /* Full-bleed bands on the field color, for the idea and the test */
+  .band { background: var(--field); color: var(--field-ink); margin-top: 88px; padding: 80px 0; }
+  .band section { padding-top: 0; }
+  .band .section-lede { color: var(--field-muted); }
+  .band :focus-visible { outline-color: var(--bright); }
+  .eyebrow { font: 650 13px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--dot); margin: 0 0 14px; }
+  .band .eyebrow { color: var(--bright); }
+  .big { font: 700 clamp(30px, 4.6vw, 48px)/1.06 var(--display); letter-spacing: -.03em; margin: 0 0 16px; max-width: 22ch; text-wrap: balance; }
+  .big em { font-style: normal; color: var(--bright); }
+
+  .intents { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 36px 0 28px; }
+  .intent { background: rgba(255, 255, 255, .07); border-radius: 18px; padding: 24px; }
+  .intent h3 { font: 700 26px/1.1 var(--display); letter-spacing: -.02em; color: var(--bright); margin: 0 0 10px; }
+  .intent p { margin: 0; color: var(--field-muted); }
+  .intent .name-note { margin-top: 14px; font-size: 14px; color: var(--field-ink); }
+  .kicker { font: 600 clamp(19px, 2.4vw, 23px)/1.35 var(--display); letter-spacing: -.01em; max-width: 46ch; margin: 0; }
+
+  .together { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 8px 0 28px; }
+  .together h3 { font: 700 22px/1.2 var(--display); letter-spacing: -.015em; margin: 0 0 12px; padding-top: 14px; border-top: 3px solid var(--dot); }
+  .together ul { margin: 0; padding-left: 1.1em; color: var(--muted); }
+  .together li { margin-bottom: 6px; }
+  .pull { font: 600 clamp(19px, 2.4vw, 23px)/1.35 var(--display); letter-spacing: -.01em; max-width: 48ch; margin: 0; }
+  .pull span { color: var(--link); }
+
+  .session-head { margin-top: 64px; }
+  .session { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--line); }
+  .session li { display: grid; grid-template-columns: 52px 1fr; gap: 0 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .session .n { grid-row: span 2; font: 700 22px/1.2 var(--display); color: var(--dot); font-variant-numeric: tabular-nums; }
+  .session b { font: 650 19px/1.3 var(--display); }
+  .session span { color: var(--muted); font-size: 15px; }
+  .probe { margin: 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--dot); max-width: 62ch; }
+  .probe q { display: block; font: 650 clamp(19px, 2.4vw, 22px)/1.35 var(--display); letter-spacing: -.01em; margin-bottom: 8px; }
+  .probe p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .evidence { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 36px 0; padding: 0; list-style: none; }
+  .evidence li { padding-top: 16px; border-top: 3px solid var(--bright); }
+  .evidence b { display: block; font: 650 21px/1.2 var(--display); margin-bottom: 8px; }
+  .evidence span { color: var(--field-muted); font-size: 15px; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .path li { font: 650 clamp(17px, 2vw, 20px)/1.3 var(--display); letter-spacing: -.01em; }
+  .path li + li::before { content: "\2192"; margin-right: 10px; color: var(--bright); }
+  .band p.small { color: var(--field-muted); max-width: 62ch; margin: 0 0 10px; font-size: 15px; }
+
+  @media (max-width: 780px) {
+    .intents, .together, .evidence { grid-template-columns: 1fr; }
+    .band { padding: 64px 0; margin-top: 72px; }
+  }
+
   footer { margin-top: 88px; padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
   footer a { color: inherit; }
 </style>
@@ -154,10 +202,11 @@
       </nav>
     </header>
     <div class="hero">
-      <h1>Find what your group has in common, without handing over your data.</h1>
-      <p class="lede">The best signal about what someone is building and curious about is scattered across their own AI chats, meetings, calendar, browser and messages. Ambient gathers your own recent output on your own Mac, lets you review it, and shares only what you approve with your group.</p>
+      <h1>Your community has more to offer than anyone can see.</h1>
+      <p class="lede">Every group holds skills, interests, resources and relationships that never connect. Not because they lack value, but because nobody connected the dots. Ambient helps a group find them, starting from each person's own recent work, on their own Mac, and sharing only what they approve.</p>
       <div class="actions">
         <a class="button" href="docs/getting-started/">Start here</a>
+        <a class="quiet" href="#idea">The idea</a>
         <a class="quiet" href="#how">How it works</a>
       </div>
     </div>
@@ -176,10 +225,59 @@
     <p class="credit">Music: <a href="https://incompetech.com/music/royalty-free/music.html">&ldquo;Beauty Flow&rdquo;</a> by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   </div>
 
+  <div class="band">
+    <div class="wrap">
+      <section id="idea" aria-labelledby="idea-title">
+        <p class="eyebrow">The idea</p>
+        <h2 class="big" id="idea-title">People don't always know what they want. <em>And when they do, acting on it can be too much trouble.</em></h2>
+        <p class="section-lede">Two kinds of hidden intent may explain why so much of a community's potential goes untapped.</p>
+        <div class="intents">
+          <div class="intent">
+            <h3>Ambient intent</h3>
+            <p>Things we already want, or would gladly offer, but haven't acted on. Finding the right people, sorting out logistics, asking out loud or taking a social risk can cost more than it seems worth.</p>
+            <p class="name-note">This is the one ambient is named for.</p>
+          </div>
+          <div class="intent">
+            <h3>Latent intent</h3>
+            <p>Needs and chances we haven't imagined yet. We rarely consider what seems impractical, unfamiliar or out of reach on our own. Sometimes we only find out what we'd value when someone shows us it's possible.</p>
+          </div>
+        </div>
+        <p class="kicker">Asking people what they want, or what they could offer, is unlikely to reveal either.</p>
+      </section>
+    </div>
+  </div>
+
   <div class="wrap">
+    <section aria-labelledby="unlock-title">
+      <p class="eyebrow">What it could unlock</p>
+      <h2 id="unlock-title">Some things get cheaper together. Others become possible for the first time.</h2>
+      <p class="section-lede">This goes well beyond trading favors inside a group.</p>
+      <div class="together">
+        <div>
+          <h3>Cheaper together</h3>
+          <ul>
+            <li>Pooling what members spend on childcare, landscaping or professional services</li>
+            <li>Sharing skills, and passing on things people no longer use</li>
+            <li>Carpools, and new ways to meet each other</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Possible for the first time</h3>
+          <ul>
+            <li>Buying an events venue together</li>
+            <li>Running retreats abroad</li>
+            <li>Starting a venture the community owns</li>
+            <li>Speaking with one voice to local government</li>
+          </ul>
+        </div>
+      </div>
+      <p class="pull">The most interesting ideas may be ones nobody would think to propose, <span>because coordinating as a community never crossed their mind.</span></p>
+    </section>
+
     <section id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <p class="section-lede">Most of the work happens on your Mac. Only items you approve, one by one, ever reach the group.</p>
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Start from what people already do.</h2>
+      <p class="section-lede">Ambient intent leaves traces in your own AI chats, meetings, calendar, browser and messages. Ambient reads them on your Mac, and only items you approve, one by one, ever reach the group.</p>
 
       <div class="flow">
         <div class="zone zone-mac">
@@ -205,8 +303,47 @@
           </ol>
         </div>
       </div>
-    </section>
 
+      <h3 class="big session-head">Then show people what might be possible.</h3>
+      <p class="section-lede">Latent intent needs a spark. Instead of a needs survey or a blank brainstorm, a small group spends 60 to 75 minutes on one playful, recorded conversation. Nobody has to propose a project, commit to anything, or agree.</p>
+      <ol class="session">
+        <li><span class="n">01</span><b>Discover the community's DNA</b><span>Its people, values, interests, strengths and culture, and what has already been tried. Shared digest items from step 5 feed this.</span></li>
+        <li><span class="n">02</span><b>AI writes 50 ideas</b><span>Tailored to the group, across fixed categories, from obvious to absurd.</span></li>
+        <li><span class="n">03</span><b>Remix them together</b><span>Discuss, challenge, combine and transform. Build on each other instead of looking for consensus.</span></li>
+        <li><span class="n">04</span><b>Imagine new superpowers</b><span>No seed ideas this time: what could the group do if coordinating were almost effortless?</span></li>
+        <li><span class="n">05</span><b>AI looks at what emerged</b><span>Interests people said out loud and ones they only implied, what some want and others could give, and which activities sparked the most.</span></li>
+      </ol>
+      <blockquote class="probe">
+        <q>What if the community leased a vacation property together for a year?</q>
+        <p>The useful answer may not be enthusiasm for a vacation home. It's what the question reveals: an appetite for investing together, or a gap between what some people want and others could provide.</p>
+      </blockquote>
+    </section>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <section id="test" aria-labelledby="test-title">
+        <p class="eyebrow">What we're testing</p>
+        <h2 class="big" id="test-title">Did we discover something that <em>wouldn't otherwise have emerged?</em></h2>
+        <p class="section-lede">That is the question for the first experiment: four people and one conversation. Not whether we can launch a project or build a platform. We're not trying to prove this works. We're trying to find out whether something here is worth pursuing, and how to make it better.</p>
+        <ul class="evidence">
+          <li><b>Surprise</b><span>Did people recognize interests or possibilities they hadn't considered before?</span></li>
+          <li><b>Generativity</b><span>Did the ideas and the conversation produce unexpected ideas, connections or transformations?</span></li>
+          <li><b>Actionable curiosity</b><span>Did AI surface opportunities that people then genuinely wanted to explore?</span></li>
+        </ul>
+        <p class="small">We'll also ask whether it felt enjoyable, safe and worth repeating. If it's promising, the next step is a larger gathering with several small groups, analyzed within and across groups. At that scale, the hope is a path like this:</p>
+        <ol class="path" aria-label="From conversation to action">
+          <li>Conversation</li>
+          <li>Discovered possibilities</li>
+          <li>Validated interest</li>
+          <li>Real-world action</li>
+        </ol>
+        <p class="small">Interest gets tested with small, voluntary steps: agreeing to meet, offering fifteen minutes of help, or putting in a nominal amount toward a shared idea. Ambient's synthesis already pairs each opportunity with a test like this.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap">
     <section aria-labelledby="promise-title">
       <h2 id="promise-title">The promise</h2>
       <ul class="promise">
