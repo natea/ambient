@@ -5,112 +5,227 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ambient</title>
 <meta name="description" content="Find what a small group has in common from each person's own recent work, without anyone handing over their raw data.">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
-    --bg: #fbfaf7;
+    --ground: #f3f4f1;
     --surface: #ffffff;
-    --text: #1d1b18;
-    --muted: #5f5a52;
-    --line: #e6e1d8;
-    --accent: #d9480f;
-    --accent-soft: #fff1e8;
+    --ink: #1b2230;
+    --muted: #535b66;
+    --line: #dcdfd9;
+    --field: #0f5c52;
+    --field-ink: #f2f7f5;
+    --field-muted: #bcd8d1;
+    --dot: #12806d;
+    --link: #0b6656;
+    --bright: #c8f0de;
+    --bright-ink: #0a2f29;
+    --mac: #e7eae4;
+    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151412;
-      --surface: #1e1c19;
-      --text: #f1ede6;
-      --muted: #aaa398;
-      --line: #34302a;
-      --accent: #ff8a4c;
-      --accent-soft: #2b1d14;
+      --ground: #0e1412;
+      --surface: #161e1b;
+      --ink: #e9efec;
+      --muted: #a3b0ab;
+      --line: #2a3531;
+      --field: #0c3d37;
+      --field-ink: #eef6f3;
+      --field-muted: #a5c9c0;
+      --dot: #3fc4a4;
+      --link: #7fdcc4;
+      --bright: #9de6cd;
+      --bright-ink: #07231f;
+      --mac: #131b18;
     }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body); }
+  ::selection { background: var(--bright); color: var(--bright-ink); }
+  a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--dot); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+
+  /* The field: header and hero sit on one committed color */
+  .field { background: var(--field); color: var(--field-ink); padding-bottom: 120px; }
+  .field :focus-visible { outline-color: var(--bright); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .wordmark { font: 700 26px/1 var(--display); letter-spacing: -.03em; color: inherit; text-decoration: none; }
+  .wordmark span { color: var(--bright); }
+  .bar nav { display: flex; gap: 20px; font-size: 15px; }
+  .bar nav a { color: var(--field-muted); text-decoration: none; }
+  .bar nav a:hover { color: var(--field-ink); }
+
+  .hero { padding: 56px 0 0; }
+  h1 {
+    font: 700 clamp(38px, 7vw, 76px)/1 var(--display);
+    letter-spacing: -.035em;
+    margin: 0 0 24px;
+    max-width: 15ch;
+    text-wrap: balance;
   }
-  main { max-width: 880px; margin: 0 auto; padding: 56px 16px 72px; }
-  header .name { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 10px 0 16px; letter-spacing: -.01em; }
-  .lede { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0; }
-  .video { margin: 36px 0 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-  .video video { display: block; width: 100%; height: auto; }
-  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 36px 0; }
-  .card {
-    display: block; text-decoration: none; color: inherit;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  .lede { font-size: clamp(18px, 2.2vw, 20px); color: var(--field-muted); max-width: 60ch; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+  .button {
+    display: inline-block; padding: 13px 22px; border-radius: 999px;
+    background: var(--bright); color: var(--bright-ink); font-weight: 650; text-decoration: none;
   }
-  .card:hover { border-color: var(--accent); }
-  .card h2 { font-size: 18px; margin: 0 0 6px; }
-  .card h2::after { content: " →"; color: var(--accent); }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-  h3 { font-size: 20px; margin: 44px 0 12px; }
-  ol.flow { padding-left: 22px; margin: 0; }
-  ol.flow li { margin: 6px 0; }
-  ol.flow b { font-weight: 600; }
-  .promise { background: var(--accent-soft); border-radius: 12px; padding: 18px 20px; margin-top: 28px; }
-  .promise ul { margin: 8px 0 0; padding-left: 20px; }
-  footer { margin-top: 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .button:hover { background: #fff; }
+  .actions .quiet { color: var(--field-ink); }
+
+  .video-wrap { padding: 0 16px; }
+  .video {
+    margin: -88px auto 0; max-width: 968px; border-radius: 16px; overflow: hidden;
+    background: var(--surface); aspect-ratio: 16 / 9;
+    box-shadow: 0 1px 2px rgba(10, 30, 25, .08), 0 24px 48px -12px rgba(10, 30, 25, .25);
+  }
+  .video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  section { padding-top: 88px; }
+  h2 { font: 700 clamp(28px, 4vw, 40px)/1.08 var(--display); letter-spacing: -.025em; margin: 0 0 12px; text-wrap: balance; }
+  .section-lede { color: var(--muted); max-width: 60ch; margin: 0 0 32px; }
+
+  /* The flow: what happens on your Mac, then what crosses to the group */
+  .flow { display: grid; grid-template-columns: 1.35fr auto 1fr; gap: 0 18px; align-items: center; }
+  .zone { border-radius: 18px; padding: 20px; }
+  .zone-mac { background: var(--mac); border: 1.5px dashed var(--muted); }
+  .zone-group { background: var(--field); color: var(--field-ink); }
+  .zone-label { font: 650 13px/1 var(--body); margin: 0 0 14px; color: var(--muted); }
+  .zone-group .zone-label { color: var(--field-muted); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 0 12px; background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .zone-group .steps li { background: rgba(255, 255, 255, .08); color: var(--field-muted); }
+  .num { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--ground); font: 700 13px/26px var(--body); text-align: center; font-variant-numeric: tabular-nums; }
+  .zone-group .num { background: var(--bright); color: var(--bright-ink); }
+  .steps b { display: block; font: 650 17px/1.3 var(--display); color: var(--ink); margin-bottom: 2px; }
+  .zone-group .steps b { color: var(--field-ink); }
+  .crossing { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; text-align: center; max-width: 110px; }
+  .crossing svg { width: 56px; height: 24px; color: var(--dot); }
+
+  @media (max-width: 780px) {
+    .flow { grid-template-columns: 1fr; gap: 12px; }
+    .crossing { flex-direction: row; max-width: none; justify-content: center; }
+    .crossing svg { transform: rotate(90deg); width: 32px; }
+    .field { padding-bottom: 96px; }
+    .video { margin-top: -64px; border-radius: 12px; }
+  }
+
+  .promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 0; padding: 0; list-style: none; }
+  .promise li { padding-top: 16px; border-top: 3px solid var(--dot); }
+  .promise b { display: block; font: 650 21px/1.2 var(--display); letter-spacing: -.01em; margin-bottom: 8px; }
+  .promise span { color: var(--muted); font-size: 15px; }
+  @media (max-width: 780px) { .promise { grid-template-columns: 1fr; gap: 24px; } }
+
+  .next { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .next li { padding: 22px 24px 22px 0; border-bottom: 1px solid var(--line); }
+  .next a { font: 650 22px/1.2 var(--display); letter-spacing: -.01em; text-decoration: none; }
+  .next a:hover { text-decoration: underline; }
+  .next a::after { content: " \2192"; }
+  .next p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  @media (max-width: 780px) { .next { grid-template-columns: 1fr; } }
+
+  footer { margin-top: 88px; padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
   footer a { color: inherit; }
 </style>
 </head>
 <body>
+<div class="field">
+  <div class="wrap">
+    <header class="bar">
+      <a class="wordmark" href="./" aria-label="ambient home">ambient<span>.</span></a>
+      <nav aria-label="Site">
+        <a href="docs/">Docs</a>
+        <a href="specs/">Specs</a>
+        <a href="https://github.com/natea/ambient">GitHub</a>
+      </nav>
+    </header>
+    <div class="hero">
+      <h1>Find what your group has in common, without handing over your data.</h1>
+      <p class="lede">The best signal about what someone is building and curious about is scattered across their own AI chats, meetings, calendar, browser and messages. Ambient gathers your own recent output on your own Mac, lets you review it, and shares only what you approve with your group.</p>
+      <div class="actions">
+        <a class="button" href="docs/getting-started/">Start here</a>
+        <a class="quiet" href="#how">How it works</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <main>
-  <header>
-    <div class="name">ambient</div>
-    <h1>Find what your group has in common, without handing over your data.</h1>
-    <p class="lede">The best signal about what someone is building and curious about is scattered across their own AI chats, meetings, calendar, browser and messages. Ambient gathers your own recent output on your own Mac, lets you review it, and shares only what you approve with your group.</p>
-  </header>
-
-  <div class="video" id="video">
-    <video controls preload="metadata" playsinline poster="ambient-explainer.jpg"
-           onerror="document.getElementById('video').hidden = true">
-      <source src="ambient-explainer.mp4" type="video/mp4"
-              onerror="document.getElementById('video').hidden = true">
-    </video>
+  <div class="video-wrap">
+    <div class="video" id="video">
+      <video controls preload="metadata" playsinline poster="ambient-explainer.jpg"
+             aria-label="A 70 second explainer of how ambient works">
+        <source src="ambient-explainer.mp4" type="video/mp4"
+                onerror="document.getElementById('video').hidden = true">
+      </video>
+    </div>
   </div>
 
-  <nav class="links">
-    <a class="card" href="docs/getting-started/">
-      <h2>Start here</h2>
-      <p>Install ambient and get your first harvest working.</p>
-    </a>
-    <a class="card" href="docs/">
-      <h2>Documentation</h2>
-      <p>The walkthrough, and how to set up each source.</p>
-    </a>
-    <a class="card" href="specs/">
-      <h2>Proposals and specs</h2>
-      <p>What's built, what's planned, and why, as OpenSpec changes.</p>
-    </a>
-  </nav>
+  <div class="wrap">
+    <section id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <p class="section-lede">Most of the work happens on your Mac. Only items you approve, one by one, ever reach the group.</p>
 
-  <h3>How it works</h3>
-  <ol class="flow">
-    <li><b>Harvest</b> your own recent output, the last 14 days from sources you turn on, into a private folder on your Mac.</li>
-    <li><b>Review</b> short extracts. Drop anything you don't want to use.</li>
-    <li><b>Hand off</b> a packet to the assistant you already use. It writes a digest of your projects, interests, offers and needs.</li>
-    <li><b>Import</b> the digest and review each item. Everything starts unshared.</li>
-    <li><b>Share</b> only the items you approve to your group's private pilot page.</li>
-    <li><b>Synthesize</b> across the group: overlaps, differences and opportunities, each with a small test to try.</li>
-  </ol>
+      <div class="flow">
+        <div class="zone zone-mac">
+          <p class="zone-label">On your Mac</p>
+          <ol class="steps">
+            <li><span class="num">1</span><b>Harvest</b>The last 14 days of your own output, from sources you turn on.</li>
+            <li><span class="num">2</span><b>Review extracts</b>Short summaries of each item. Drop anything.</li>
+            <li><span class="num">3</span><b>Hand off</b>A packet for the assistant you already use. It writes a digest of your projects, interests, offers and needs.</li>
+            <li><span class="num">4</span><b>Import and review</b>Bring the digest back. Every item starts unshared.</li>
+          </ol>
+        </div>
 
-  <div class="promise">
-    <b>The promise</b>
-    <ul>
-      <li>Raw data never leaves your Mac.</li>
-      <li>Collectors are read-only, and keep only your own words.</li>
-      <li>Nothing is shared until you approve it, item by item.</li>
-    </ul>
+        <div class="crossing" aria-hidden="true">
+          <svg viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h50M42 4l10 8-10 8"/></svg>
+          only what you approve
+        </div>
+
+        <div class="zone zone-group">
+          <p class="zone-label">With your group</p>
+          <ol class="steps" start="5">
+            <li><span class="num">5</span><b>Share</b>Approved items go to your group's private pilot page. You can withdraw them.</li>
+            <li><span class="num">6</span><b>Synthesize</b>Overlaps, differences and opportunities across the group, each with a small test to try.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="promise-title">
+      <h2 id="promise-title">The promise</h2>
+      <ul class="promise">
+        <li><b>Raw data stays on your Mac.</b><span>Harvests live in a private folder only you can read.</span></li>
+        <li><b>Only your own words.</b><span>Collectors are read-only and skip other people's messages and AI replies.</span></li>
+        <li><b>Nothing shared by default.</b><span>You approve each item, and every share is logged.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="next-title">
+      <h2 id="next-title">Go further</h2>
+      <ul class="next">
+        <li><a href="docs/getting-started/">Start here</a><p>Install ambient and get your first harvest working.</p></li>
+        <li><a href="docs/">Documentation</a><p>The walkthrough, and how to set up each source.</p></li>
+        <li><a href="specs/">Proposals and specs</a><p>What's built, what's planned, and why.</p></li>
+      </ul>
+    </section>
+
+    <footer>
+      Open source on <a href="https://github.com/natea/ambient">GitHub</a>. Part of the ambient discovery pilot. Display type: <a href="fonts/OFL.txt">Bricolage Grotesque</a>, under the SIL Open Font License.
+    </footer>
   </div>
-
-  <footer>
-    Open source on <a href="https://github.com/natea/ambient">GitHub</a>. Part of the ambient discovery pilot.
-  </footer>
 </main>
 </body>
 </html>

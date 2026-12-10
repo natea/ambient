@@ -1,0 +1,21 @@
+{
+  "name": "ambient-explainer-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Explainer ../site/ambient-explainer.mp4 --codec h264 --crf 28 --x264-preset slow --pixel-format yuv420p",
+    "poster": "remotion still src/index.ts Explainer ../site/ambient-explainer.jpg --frame 45 --image-format jpeg --jpeg-quality 85",
+    "build": "bun run render && bun run poster"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
