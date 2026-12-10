@@ -28,6 +28,19 @@ export class PacketTooLarge extends Error {
   }
 }
 
+/** Repeats the hard rules after the extracts, where a long packet would otherwise bury them. */
+export const FINAL_CHECK = [
+  "## Before you reply",
+  "",
+  "The import rejects the whole reply if any of these fail, so check each one:",
+  "",
+  `- \`prompt_version\` is "${PROMPT_VERSION}".`,
+  "- Each section has at most 5 items, and each item is one or two sentences. An open question is one question, not a list of them.",
+  "- There are 8 to 12 provocations, each exactly one sentence, each with `kind` and `ties_to`.",
+  "- Every item and provocation cites extract ids from above, like `[\"e3\"]`.",
+  "- The digest is one ```json block that follows the schema.",
+].join("\n");
+
 export function perSourceWords(xs: Extract[]): Record<string, number> {
   const m: Record<string, number> = {};
   for (const x of xs) m[x.source] = (m[x.source] ?? 0) + x.words;
@@ -64,6 +77,7 @@ export function buildPacket(extracts: Extract[], opts: { limit?: number; missing
     "## Extracts",
     "",
     ...[...bySource.entries()].flatMap(([src, lines]) => [`### ${SOURCE_NAMES[src] ?? src}`, "", ...lines, ""]),
+    FINAL_CHECK,
   ];
   const text = parts.join("\n");
   const total = wordCount(text);

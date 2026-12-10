@@ -15,4 +15,6 @@ bun run ambient digest             # optional: built-in digest via `claude -p` (
 bun test
 ```
 
+Step by step: [docs/walkthrough.md](docs/walkthrough.md). Setting up sources: [docs/sources.md](docs/sources.md).
+
 Data lives in `~/Library/Application Support/ambient/` (owner-only). Nothing leaves the Mac except the packet you hand to your assistant, text sent to the LLM you configured, and items you approve for sharing; each is logged (`ambient share --log`).

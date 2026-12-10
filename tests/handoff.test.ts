@@ -79,3 +79,10 @@ test("import: an item citing e99 is marked sourceless", async () => {
   expect(need.sources.unknown).toEqual(["e99"]);
   expect(need.sources.recordKeys).toEqual([]);
 });
+
+test("the packet ends with the checklist, after the extracts", async () => {
+  const { store, harvestId } = fixtureStore();
+  const text = buildPacket(await buildExtracts(store, harvestId)).text;
+  expect(text.lastIndexOf("## Before you reply")).toBeGreaterThan(text.indexOf("## Extracts"));
+  expect(text.trimEnd().endsWith("follows the schema.")).toBe(true);
+});

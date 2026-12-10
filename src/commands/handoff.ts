@@ -27,11 +27,26 @@ Options:
 
 const csv = (a: Args, k: string) => (str(a, k) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
+/** Wrap text to the terminal width, indenting every line. */
+export function wrap(text: string, indent: string, width = process.stdout.columns || 100): string {
+  const max = Math.max(40, width - indent.length);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    if (line && line.length + 1 + w.length > max) { lines.push(line); line = w; }
+    else line = line ? `${line} ${w}` : w;
+  }
+  if (line) lines.push(line);
+  return lines.map((l) => indent + l).join("\n");
+}
+
 function printExtracts(xs: Extract[]) {
   for (const g of groupSummary(xs)) {
-    console.log(`\n${g.source}: ${g.included} in (${g.words} words), ${g.excluded} out${g.sensitiveExcluded ? `, ${g.sensitiveExcluded} of them sensitive` : ""}`);
-    for (const x of xs.filter((y) => y.source === g.source))
-      console.log(`  ${x.included ? "[in] " : "[out]"} ${x.id.padEnd(5)} ${x.sensitive.length ? `(sensitive: ${x.sensitive.join(", ")}) ` : ""}${x.text.slice(0, 150)}`);
+    console.log(`\n== ${g.source}: ${g.included} in (${g.words} words), ${g.excluded} out${g.sensitiveExcluded ? `, ${g.sensitiveExcluded} of them sensitive` : ""}`);
+    for (const x of xs.filter((y) => y.source === g.source)) {
+      console.log(`\n  ${x.included ? "[in] " : "[out]"} ${x.id}  (${x.words} words)${x.sensitive.length ? `  sensitive: ${x.sensitive.join(", ")}` : ""}`);
+      console.log(wrap(x.text, "        "));
+    }
   }
 }
 
@@ -61,7 +76,7 @@ export async function run(a: Args): Promise<number> {
   if (interactive() && !a.flags.yes) xs = await reviewLoop(store, harvestId, xs);
 
   const rep = JSON.parse((store.db.query("SELECT report FROM harvests WHERE id=?").get(harvestId) as any).report) as HarvestReport;
-  const limit = str(a, "words") ? Number(str(a, "words")) : undefined;
+  let limit = str(a, "words") ? Number(str(a, "words")) : undefined;
   let packet;
   for (;;) {
     try {
@@ -70,9 +85,11 @@ export async function run(a: Args): Promise<number> {
     } catch (e) {
       if (!(e instanceof PacketTooLarge)) throw e;
       console.error(`\n${e.message}`);
-      if (!interactive() || a.flags.yes) { console.error("Trim with --drop-source or --drop, then run again."); return 3; }
-      const src = await ask("Source to trim (drop entirely), or Enter to review extracts: ");
-      xs = src ? applyReview(store, harvestId, xs, { dropSources: [src] }) : await reviewLoop(store, harvestId, xs);
+      if (!interactive() || a.flags.yes) { console.error("Trim with --drop-source or --drop, or raise the limit with --words N, then run again."); return 3; }
+      const c = await choose("Trim or raise the limit?", { d: "drop a source", r: "review extracts", w: `raise the limit to ${e.words}` }, "r");
+      if (c === "w") { limit = e.words; continue; }
+      if (c === "d") { const src = await ask("Source to drop: "); if (src) xs = applyReview(store, harvestId, xs, { dropSources: [src] }); continue; }
+      xs = await reviewLoop(store, harvestId, xs);
     }
   }
 

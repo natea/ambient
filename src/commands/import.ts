@@ -3,7 +3,7 @@ import { type Args, str } from "../args.ts";
 import { Store } from "../store.ts";
 import { importReply } from "../importer.ts";
 import { InvalidDigest } from "../digest.ts";
-import { readClipboard } from "../tty.ts";
+import { readClipboard, copyToClipboard } from "../tty.ts";
 
 const HELP = `Usage: ambient import [FILE] [--assistant NAME] [--packet ID] [--manual]
 
@@ -29,7 +29,9 @@ export async function run(a: Args): Promise<number> {
     return 0;
   } catch (e) {
     if (e instanceof InvalidDigest) {
-      console.error(`${e.message}\n\nNothing was stored. Ask your assistant to fix these and reply with the JSON block again.`);
+      const fix = `Your digest didn't pass the import check:\n${e.errors.map((x) => `- ${x}`).join("\n")}\n\nFix only these and send the whole JSON block again.`;
+      const copied = await copyToClipboard(fix);
+      console.error(`${e.message}\n\nNothing was stored. ${copied ? "A fix request is on your clipboard: paste it into the same chat, then copy the new reply and run this again." : `Send your assistant this, then import the new reply:\n\n${fix}`}`);
       return 4;
     }
     throw e;

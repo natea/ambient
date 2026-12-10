@@ -25,7 +25,8 @@ const SRC = /^e[0-9]+$/;
 const ITEM_REF = /^(projects|interests|offers|needs|open_questions)\.([1-5])$/;
 
 /** Rough sentence count: terminal punctuation followed by space and a capital or end. */
-export const sentences = (t: string) => (t.trim().match(/[.!?](\s+(?=[A-Z"'“(])|$)/g) ?? []).length || 1;
+const ABBREV = /\b(?:e\.g|i\.e|etc|vs|approx|Dr|Mr|Mrs|Ms|Prof|St|Jr|Sr|U\.S|a\.m|p\.m)\./gi;
+export const sentences = (t: string) => (t.trim().replace(ABBREV, "ABBR").match(/[.!?](\s+(?=[A-Z"'“(])|$)/g) ?? []).length || 1;
 
 export function validateDigest(x: unknown): { ok: true; digest: DigestBody } | { ok: false; errors: string[] } {
   const errors: string[] = [];

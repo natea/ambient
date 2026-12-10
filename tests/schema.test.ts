@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { validateDigest, extractJson } from "../src/schema.ts";
+import { validateDigest, extractJson, sentences } from "../src/schema.ts";
 import { PROMPT_VERSION, reducePrompt, mapPrompt, handoffHeader, schemaText } from "../src/prompts.ts";
 
 const sample = readFileSync(join(import.meta.dir, "fixtures", "sample-reply.md"), "utf8");
@@ -27,4 +27,10 @@ test("caps and rules are enforced", () => {
     expect(r.errors).toContain('section "offers" has 7 items; the cap is 5');
     expect(r.errors.some((e) => e.includes("go beyond need-offer matching"))).toBe(true);
   }
+});
+
+test("sentence count ignores common abbreviations but still counts real sentences", () => {
+  expect(sentences("Ask Dr. Lee about it, e.g. at the Jan. meeting.")).toBe(1);
+  expect(sentences("Is it worth it? Or should you wait? Who decides?")).toBe(3);
+  expect(sentences("You build tools. You share them.")).toBe(2);
 });
