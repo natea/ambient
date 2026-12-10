@@ -2,6 +2,8 @@
 
 Ambient only ever reads things you wrote yourself. Four sources are on by default. The rest stay off until you turn them on.
 
+The easy way to set up any source is `ambient setup` (see [Start here](getting-started.md)). It installs the tools a source needs and walks you through its sign-in. The sections below explain each source, and how to do the same steps by hand.
+
 | Source | On by default | What goes into extracts | Needs |
 |---|---|---|---|
 | [Claude Code](#claude-code) | Yes | Session titles and your first few messages per session | Nothing |
@@ -29,6 +31,41 @@ bun run ambient harvest --disable chrome
 ```
 
 If a source is on but its tool isn't installed or signed in, the harvest still finishes and the report says what's missing.
+
+## How ambient installs tools
+
+`ambient setup` installs a tool only for sources you turned on. Each tool comes from its own GitHub releases, at the exact version ambient was tested with:
+
+| Tool | Version | For |
+|---|---|---|
+| `gog` | 0.30.0 | Google Calendar, Gmail |
+| `wacli` | 0.27.0 | WhatsApp |
+| `slackdump` | 4.6.0 | Slack |
+| `chrome-history-pp-cli` | 2026.10.1 | Chrome history |
+| `scrape-creators-pp-cli` | 2026.9.1 | X, Reddit |
+
+The versions and their SHA-256 checksums live in `tools.json` in the ambient folder. Setup checks every download against that checksum and refuses one that doesn't match.
+
+**Where they go.** Into ambient's own folder: `~/Library/Application Support/ambient/bin`. Setup never uses `sudo`, never asks for your password, and doesn't touch Homebrew or anything else on your Mac.
+
+**Which copy runs.** When ambient runs a tool, it uses its own copy first, then one on your PATH. So an older Homebrew copy can't break a harvest.
+
+**Using your own copies instead.** Set this in your shell profile, and ambient will use whatever is on your PATH and skip installing tools you already have:
+
+```bash
+export AMBIENT_USE_PATH_TOOLS=1
+```
+
+**Checking and updating.** `ambient setup --check` shows each tool's version, where it runs from, and the newest release, without changing anything. After a `git pull` that moves a tool to a newer tested version, `ambient setup --update` installs it.
+
+**Removing them.** To remove one tool, delete its file. To remove every tool ambient installed:
+
+```bash
+rm ~/Library/Application\ Support/ambient/bin/gog     # one tool
+rm -r ~/Library/Application\ Support/ambient/bin      # all of them
+```
+
+This removes only what setup installed. Sign-ins are kept by each tool in its own folder (for example `gog` in your Keychain), so remove those with the tool's own logout command if you want them gone too.
 
 ## Claude Code
 

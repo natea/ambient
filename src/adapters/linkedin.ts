@@ -89,8 +89,8 @@ export const linkedin: Adapter = {
   label: "LinkedIn posts (your own, via your signed-in session)",
   defaultEnabled: false,
   async available() {
-    if (!which("uvx")) return { ok: false, missing: "uvx is not installed (needed to run linkedin-scraper-mcp)" };
-    if (!existsSync(PROFILE_DIR)) return { ok: false, missing: "no LinkedIn session; sign in once with `uvx linkedin-scraper-mcp@latest --login`" };
+    if (!which("uvx")) return { ok: false, missing: "uvx is not installed (it comes with uv): ambient setup --source linkedin" };
+    if (!existsSync(PROFILE_DIR)) return { ok: false, missing: "no LinkedIn session: ambient setup --source linkedin" };
     return { ok: true };
   },
   // Two weeks of posts fit in a few scrolls of the activity page.

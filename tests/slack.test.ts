@@ -86,6 +86,8 @@ beforeEach(() => {
   calls = [];
   setMakeTempDir(() => (lastDir = tmp()));
   setExecImpl(async (bin, args) => {
+    // Only Slackdump is faked. Any other tool (for example gog, when `--sources` checks every source) fails.
+    if (bin !== "slackdump") return { stdout: "", stderr: `${bin} is not faked in this test`, code: 1 };
     calls.push([bin, ...args]);
     if (args[0] === "workspace") return { stdout: "=> one (file: one.bin, last modified: x)\n   two (file: two.bin, last modified: x)\n", stderr: "", code: 0 };
     const out = args[args.indexOf("-o") + 1]!;

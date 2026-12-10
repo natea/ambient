@@ -2,6 +2,7 @@ import { type Args, str } from "../args.ts";
 import { loadConfig, saveConfig } from "../config.ts";
 import { Store } from "../store.ts";
 import { fileSink, oaSink, shareApproved, withdraw, type Sink } from "../share.ts";
+import { guardOutput } from "../safe-path.ts";
 
 const HELP = `Usage: ambient share [--to oa:ID|file:PATH] [--as NAME] [--withdraw ID] [--list]
 
@@ -9,7 +10,8 @@ Share every approved item that passes the scrub, and log the exact text that lef
 
 Options:
   --to oa:ID         The pilot page's data store on Open Artifacts (saved), e.g. oa:Ww2aoyWBx4f2sVTX
-  --to file:PATH     A JSON file instead (saved)
+  --to file:PATH     A JSON file instead (saved). Refused inside a git repo unless git ignores it
+  --allow-repo       Write the file even though it is inside a git repo
   --as NAME          Your participant name on shared rows (saved)
   --withdraw ID      Remove a shared item (item id like offers.2, or a row id) from the shared space
   --list             Show what is currently shared and exit
@@ -36,6 +38,8 @@ export async function run(a: Args): Promise<number> {
       return 0;
     }
     const sink = sinkFrom(cfg.shareTo);
+    if (String(cfg.shareTo).startsWith("file:") && !a.flags.list)
+      await guardOutput(String(cfg.shareTo).slice(5), "your shared items", a.flags["allow-repo"] === true);
     const who = cfg.participant;
     if (!who) throw new Error("Set your participant name once with --as NAME.");
     if (a.flags.list) { for (const r of await sink.list()) console.log(`${r.id}  ${r.participant}  ${r.section}: ${r.text}`); return 0; }

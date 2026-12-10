@@ -34,7 +34,7 @@ Each extract shows its id (like `x12`), whether it is in or out, its word count 
 bun run ambient handoff --assistant claude --words 24000
 ```
 
-Other options: `--drop-source whatsapp,gmail`, `--drop x3,x9`, `--include x4`, `--out packet.md` (write a file instead of the clipboard), `--yes` (skip the review).
+Other options: `--drop-source whatsapp,gmail`, `--drop x3,x9`, `--include x4`, `--out ~/packet.md` (write a file instead of the clipboard), `--yes` (skip the review). Ambient won't write that file inside a git repo unless git ignores it, so your packet can't be committed by accident. Pass `--allow-repo` if you really mean it.
 
 ## 2. Ask your assistant
 

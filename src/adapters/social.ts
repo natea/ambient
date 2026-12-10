@@ -69,9 +69,9 @@ async function collect(source: SourceKey, win: Window, s: SourceSettings): Promi
 const make = (source: SourceKey, label: string): Adapter => ({
   source, label, defaultEnabled: false,
   async available(s) {
-    if (!which(BIN)) return { ok: false, missing: `${BIN} is not installed` };
-    if (!process.env.SCRAPE_CREATORS_API_KEY_AUTH) return { ok: false, missing: "SCRAPE_CREATORS_API_KEY_AUTH is not set (paid API)" };
-    if (!s.handle) return { ok: false, missing: `no handle set for ${source}` };
+    if (!which(BIN)) return { ok: false, missing: `${BIN} is not installed: ambient setup --source ${source}` };
+    if (!process.env.SCRAPE_CREATORS_API_KEY_AUTH) return { ok: false, missing: `SCRAPE_CREATORS_API_KEY_AUTH is not set (paid API): ambient setup --source ${source}` };
+    if (!s.handle) return { ok: false, missing: `no handle set: ambient setup --source ${source}` };
     return { ok: true };
   },
   collect: (win, s) => collect(source, win, s),

@@ -1,8 +1,10 @@
 // Runs collector CLIs. Every call goes through here so read-only rules are enforced in one place.
 
+import { ownCopy } from "./tools.ts";
+
 export class CollectorMissing extends Error {
   constructor(public bin: string, public hint: string) {
-    super(`${bin} is not installed or not on PATH. ${hint}`);
+    super(`${bin} is not installed. Run \`ambient setup\` to install it. ${hint}`.trim());
   }
 }
 
@@ -21,13 +23,22 @@ export let execImpl = async (bin: string, args: string[], env?: Record<string, s
 let faked = false;
 export function setExecImpl(fn: typeof execImpl) { execImpl = fn; faked = true; }
 
+/**
+ * Where a tool runs from: ambient's own pinned copy first, then the PATH.
+ * AMBIENT_USE_PATH_TOOLS=1 skips ambient's copies (use your own installs).
+ */
 export function which(bin: string): string | null {
-  return Bun.which(bin);
+  if (process.env.AMBIENT_USE_PATH_TOOLS !== "1") {
+    const own = ownCopy(bin);
+    if (own) return own;
+  }
+  return Bun.which(bin, { PATH: process.env.PATH ?? "" });
 }
 
 export async function run(bin: string, args: string[], opts: { hint?: string; env?: Record<string, string> } = {}) {
-  if (!faked && !which(bin)) throw new CollectorMissing(bin, opts.hint ?? "");
-  const r = await execImpl(bin, args, opts.env);
+  const path = faked ? bin : which(bin);
+  if (!path) throw new CollectorMissing(bin, opts.hint ?? "");
+  const r = await execImpl(path, args, opts.env);
   if (r.code !== 0) throw new Error(`${bin} ${args[0] ?? ""} failed (exit ${r.code}): ${(r.stderr || r.stdout).trim().slice(0, 400)}`);
   return r.stdout;
 }
@@ -36,7 +47,7 @@ export function parseJson<T = unknown>(bin: string, out: string): T {
   try {
     return JSON.parse(out) as T;
   } catch {
-    throw new Error(`${bin} did not return JSON: ${out.slice(0, 200)}`);
+    throw new Error(`${bin} did not return JSON: ${out.trim().slice(0, 200)}`);
   }
 }
 
@@ -55,25 +66,25 @@ export function gogArgs(command: string, args: string[]): string[] {
 
 export async function gog(command: string, args: string[]) {
   return run("gog", gogArgs(command, args), {
-    hint: "Install gogcli and sign in read-only: gog auth add <email> --services gmail,calendar --readonly",
+    hint: "Then sign in read-only with: ambient setup --source gcal",
   });
 }
 
 // ---- wacli (WhatsApp), read-only by construction ----
 
-export const WACLI_ALLOWED = ["messages.list"] as const;
+export const WACLI_ALLOWED = ["messages.list", "auth.status"] as const;
 
 export function wacliArgs(command: string, args: string[]): string[] {
   if (!(WACLI_ALLOWED as readonly string[]).includes(command))
     throw new ReadOnlyViolation(`wacli ${command.replace(".", " ")} is not allowed; the harvester only lists your own messages`);
-  if (!args.includes("--from-me")) throw new ReadOnlyViolation("wacli messages list must pass --from-me");
+  if (command === "messages.list" && !args.includes("--from-me")) throw new ReadOnlyViolation("wacli messages list must pass --from-me");
   const path = command.split(".");
   return ["--read-only", "--json", ...path, ...args];
 }
 
 export async function wacli(command: string, args: string[]) {
   return run("wacli", wacliArgs(command, args), {
-    hint: "Install wacli, pair once with `wacli auth`, then `wacli sync`.",
+    hint: "Then pair once with: ambient setup --source whatsapp",
     env: { WACLI_READONLY: "1" },
   });
 }
@@ -93,6 +104,34 @@ export function slackdumpArgs(command: string, args: string[]): string[] {
 
 export async function slackdump(command: string, args: string[]) {
   return run("slackdump", slackdumpArgs(command, args), {
-    hint: "Install Slackdump (https://github.com/rusq/slackdump/releases) and sign in with `slackdump workspace new <name>`.",
+    hint: "Then sign in with: ambient setup --source slack",
   });
+}
+
+// ---- sign-ins run by `ambient setup`, with the person's terminal attached ----
+
+/**
+ * The only sign-in commands setup may run. Each is the tool's own sign-in flow, read-only where the
+ * tool offers it. Collectors never call these.
+ */
+export function signInAllowed(bin: string, args: string[]): boolean {
+  const is = (want: string[]) => args.length === want.length && want.every((w, i) => args[i] === w);
+  switch (bin) {
+    case "gog": // gog auth add <email> --services gmail,calendar --readonly
+      return args.length === 6 && args[0] === "auth" && args[1] === "add" && /^[^\s@]+@[^\s@]+$/.test(args[2] ?? "")
+        && args[3] === "--services" && args[4] === "gmail,calendar" && args[5] === "--readonly";
+    case "wacli": return is(["auth"]); // QR pairing, then its first sync
+    case "slackdump": return args.length === 3 && args[0] === "workspace" && args[1] === "new" && /^[\w.-]+$/.test(args[2] ?? "");
+    case "uvx": return is(["linkedin-scraper-mcp@latest", "--login"]);
+    default: return false;
+  }
+}
+
+/** Run a sign-in with the terminal attached. Returns the exit code. */
+export async function signIn(bin: string, args: string[]): Promise<number> {
+  if (!signInAllowed(bin, args)) throw new ReadOnlyViolation(`${bin} ${args.join(" ")} is not an allowed sign-in command`);
+  const path = which(bin);
+  if (!path) throw new CollectorMissing(bin, "");
+  const p = Bun.spawn([path, ...args], { stdin: "inherit", stdout: "inherit", stderr: "inherit" });
+  return p.exited;
 }

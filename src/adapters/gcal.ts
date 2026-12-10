@@ -76,15 +76,15 @@ export function readOnlyScopes(scopes: string[]): { ok: boolean; writeScopes: st
   return { ok: writeScopes.length === 0, writeScopes };
 }
 
-export async function gogAccountReadOnly(account?: string): Promise<{ ok: boolean; missing?: string }> {
-  if (!which("gog")) return { ok: false, missing: "gog is not installed" };
+export async function gogAccountReadOnly(account?: string, source = "gcal"): Promise<{ ok: boolean; missing?: string }> {
+  if (!which("gog")) return { ok: false, missing: `gog is not installed: ambient setup --source ${source}` };
   const auth = parseJson<any>("gog", await run("gog", ["auth", "list", "--json"]));
   const accts = list<any>(auth, "accounts").filter((a) => !account || a.email === account);
-  if (!accts.length) return { ok: false, missing: "no gog account; run: gog auth add <email> --services gmail,calendar --readonly" };
+  if (!accts.length) return { ok: false, missing: `no Google account signed in: ambient setup --source ${source}` };
   const bad = accts.map((a) => readOnlyScopes(a.scopes ?? [])).find((r) => !r.ok);
   if (bad) return {
     ok: false,
-    missing: `the gog sign-in has write scopes (${bad.writeScopes.slice(0, 3).join(", ")}); sign in read-only: gog auth add <email> --services gmail,calendar --readonly`,
+    missing: `the Google sign-in has write access (${bad.writeScopes.slice(0, 3).join(", ")}); sign in read-only: ambient setup --source ${source}`,
   };
   return { ok: true };
 }

@@ -72,7 +72,7 @@ export const chrome: Adapter = {
   label: "Chrome history (hosts and page titles per day)",
   defaultEnabled: true,
   async available() {
-    return which(BIN) ? { ok: true } : { ok: false, missing: `${BIN} is not installed` };
+    return which(BIN) ? { ok: true } : { ok: false, missing: `${BIN} is not installed: ambient setup --source chrome` };
   },
   collect: (win) => collectChrome(win),
 };

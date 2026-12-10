@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { guardOutput } from "../safe-path.ts";
 import { type Args, str } from "../args.ts";
 import { loadConfig } from "../config.ts";
 import { Store } from "../store.ts";
@@ -16,7 +17,9 @@ Review the condensed extracts, then build a context packet for your own assistan
 
 Options:
   --assistant NAME       Which assistant you're giving it to (recorded with the digest)
-  --out FILE             Write the packet to FILE instead of the clipboard
+  --out FILE             Write the packet to FILE instead of the clipboard. Refused inside a git repo
+                         unless git ignores FILE
+  --allow-repo           Write --out FILE even though it is inside a git repo
   --drop-source a,b      Leave whole sources out
   --drop x3,x9           Leave single extracts out
   --include x4           Put back an extract that starts excluded (sensitive)
@@ -66,6 +69,8 @@ async function reviewLoop(store: Store, harvestId: string, xs: Extract[]): Promi
 
 export async function run(a: Args): Promise<number> {
   if (a.flags.help) { console.log(HELP); return 0; }
+  // Check before the review, so a refusal doesn't waste it.
+  if (str(a, "out")) await guardOutput(str(a, "out")!, "your packet", a.flags["allow-repo"] === true);
   const store = new Store();
   const harvestId = str(a, "harvest") ?? store.latestHarvestId();
   if (!harvestId) throw new Error("No harvest yet. Run `ambient harvest` first.");

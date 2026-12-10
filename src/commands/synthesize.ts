@@ -5,18 +5,21 @@ import { llmFrom } from "../llm.ts";
 import { synthesize, reportMarkdown } from "../synthesis.ts";
 import { sinkFrom } from "./share.ts";
 import { Store } from "../store.ts";
+import { guardOutput } from "../safe-path.ts";
 
-const HELP = `Usage: ambient synthesize [--focus "TEXT"] [--session FILE] [--out FILE]
+const HELP = `Usage: ambient synthesize [--focus "TEXT"] [--session FILE] [--out FILE] [--allow-repo]
 
 Group synthesis over the shared rows: overlaps, differences, connections, at most 3
 opportunities each with a commitment test, and exactly one collective opportunity.
-Withdrawn items are gone from the shared space, so they are never used.`;
+Withdrawn items are gone from the shared space, so they are never used.
+--out is refused inside a git repo unless git ignores the file (or you pass --allow-repo).`;
 
 export async function run(a: Args): Promise<number> {
   if (a.flags.help) { console.log(HELP); return 0; }
   const cfg = loadConfig() as any;
   const llm = llmFrom(cfg.llm);
   if (!llm) throw new Error("Synthesis needs an LLM (llm.provider is none).");
+  if (str(a, "out")) await guardOutput(str(a, "out")!, "the synthesis", a.flags["allow-repo"] === true);
   const rows = await sinkFrom(str(a, "from") ?? cfg.shareTo).list();
   const focus = str(a, "focus");
   const session = str(a, "session") ? readFileSync(str(a, "session")!, "utf8") : undefined;

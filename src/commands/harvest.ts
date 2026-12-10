@@ -21,7 +21,7 @@ Options:
                          to confirm; without a terminal, pass --confirm-policy to confirm. Sign in first
                          with: slackdump workspace new NAME
   --slack-remove NAME    Stop reading a Slack workspace (saved)
-  --sources              List sources and whether they are on, then exit
+  --sources              List sources, whether they are on, and what an on source still needs, then exit
   --json                 Print the report as JSON`;
 
 export async function run(a: Args): Promise<number> {
@@ -66,6 +66,10 @@ export async function run(a: Args): Promise<number> {
     for (const ad of ADAPTERS) {
       const s = cfg.sources[ad.source]!;
       console.log(`${s.enabled ? "on " : "off"}  ${ad.source.padEnd(12)} ${ad.label}${s.handle ? `  (${s.handle})` : ""}${s.workspaces?.length ? `  (${s.workspaces.join(", ")})` : ""}`);
+      if (s.enabled) {
+        const av = await ad.available(s).catch((e) => ({ ok: false, missing: String(e?.message ?? e) }));
+        if (!av.ok) console.log(`     ${"".padEnd(12)} not ready: ${av.missing}`);
+      }
     }
     return 0;
   }

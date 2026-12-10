@@ -1,0 +1,121 @@
+{
+  "tools": {
+    "gog": {
+      "version": "0.30.0",
+      "repo": "openclaw/gogcli",
+      "tag": "v0.30.0",
+      "sources": [
+        "gcal",
+        "gmail"
+      ],
+      "versionArgs": [
+        "--version"
+      ],
+      "downloads": {
+        "arm64": {
+          "url": "https://github.com/openclaw/gogcli/releases/download/v0.30.0/gogcli_0.30.0_darwin_arm64.tar.gz",
+          "file": "gog",
+          "sha256": "f451c01dd5eed07958e3f9d40d1ba2c8df8d092a9fb1be5e5d3a9afdda358073"
+        },
+        "x64": {
+          "url": "https://github.com/openclaw/gogcli/releases/download/v0.30.0/gogcli_0.30.0_darwin_amd64.tar.gz",
+          "file": "gog",
+          "sha256": "aa27f33a2de6e3d13ba2c49c88fa9d4b783844c9b6f0e2d67b9d2a8c449488fe"
+        }
+      }
+    },
+    "wacli": {
+      "version": "0.27.0",
+      "repo": "openclaw/wacli",
+      "tag": "v0.27.0",
+      "sources": [
+        "whatsapp"
+      ],
+      "versionArgs": [
+        "--version"
+      ],
+      "downloads": {
+        "arm64": {
+          "url": "https://github.com/openclaw/wacli/releases/download/v0.27.0/wacli_0.27.0_darwin_arm64.tar.gz",
+          "file": "wacli",
+          "sha256": "d15b4fdc8013a60202ca6e90c34a3768639c14dbb4c282d7a84400d0322327b5"
+        },
+        "x64": {
+          "url": "https://github.com/openclaw/wacli/releases/download/v0.27.0/wacli_0.27.0_darwin_amd64.tar.gz",
+          "file": "wacli",
+          "sha256": "a896dbd4c3e50c905732115f490a941debdd9258386f672547584a215e85fa9d"
+        }
+      }
+    },
+    "slackdump": {
+      "version": "4.6.0",
+      "repo": "rusq/slackdump",
+      "tag": "v4.6.0",
+      "sources": [
+        "slack"
+      ],
+      "versionArgs": [
+        "version"
+      ],
+      "downloads": {
+        "arm64": {
+          "url": "https://github.com/rusq/slackdump/releases/download/v4.6.0/slackdump_macOS_arm64.tar.gz",
+          "file": "slackdump",
+          "sha256": "72eba665894fc374cd715f7bbaf3964ab6e7a446307cef8cee3f600def43af4e"
+        },
+        "x64": {
+          "url": "https://github.com/rusq/slackdump/releases/download/v4.6.0/slackdump_macOS_x86_64.tar.gz",
+          "file": "slackdump",
+          "sha256": "0daa745becbb0377f6df6c1a67cc95cbcbe1056887840b49d240d20fd6c853eb"
+        }
+      }
+    },
+    "chrome-history-pp-cli": {
+      "version": "2026.10.1",
+      "repo": "mvanhorn/printing-press-library",
+      "tag": "chrome-history-current",
+      "sources": [
+        "chrome"
+      ],
+      "versionArgs": [
+        "--version"
+      ],
+      "downloads": {
+        "arm64": {
+          "url": "https://github.com/mvanhorn/printing-press-library/releases/download/chrome-history-current/chrome-history-pp-cli-darwin-arm64",
+          "file": "bare",
+          "sha256": "cae902bfc5555dea286c6982bffa46f986bc17a164d2a01d68167134e96849cb"
+        },
+        "x64": {
+          "url": "https://github.com/mvanhorn/printing-press-library/releases/download/chrome-history-current/chrome-history-pp-cli-darwin-amd64",
+          "file": "bare",
+          "sha256": "eed41c89c64067ac69a834da4b8c722b9527947c8ec2ad492a98302cf6ff68e5"
+        }
+      }
+    },
+    "scrape-creators-pp-cli": {
+      "version": "2026.9.1",
+      "repo": "mvanhorn/printing-press-library",
+      "tag": "scrape-creators-current",
+      "sources": [
+        "x",
+        "reddit"
+      ],
+      "versionArgs": [
+        "--version"
+      ],
+      "downloads": {
+        "arm64": {
+          "url": "https://github.com/mvanhorn/printing-press-library/releases/download/scrape-creators-current/scrape-creators-pp-cli-darwin-arm64",
+          "file": "bare",
+          "sha256": "81d5ca520bb897b951cfc38a0fb3c57b5bbff68a7e83c9b647ec6ea931308bb2"
+        },
+        "x64": {
+          "url": "https://github.com/mvanhorn/printing-press-library/releases/download/scrape-creators-current/scrape-creators-pp-cli-darwin-amd64",
+          "file": "bare",
+          "sha256": "1e7c63ca796eefa9192cdc4846255d61dad0798bdd384e043186a1f8dc5d9896"
+        }
+      }
+    }
+  }
+}

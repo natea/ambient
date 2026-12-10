@@ -108,7 +108,7 @@ export const gmail: Adapter = {
   source: "gmail",
   label: "Gmail (your own sent messages)",
   defaultEnabled: false,
-  available: (s) => gogAccountReadOnly(s.handle),
+  available: (s) => gogAccountReadOnly(s.handle, "gmail"),
   collect: collectGmail,
 };
 
@@ -117,7 +117,11 @@ export const whatsapp: Adapter = {
   label: "WhatsApp (your own messages; unofficial linked device)",
   defaultEnabled: false,
   async available() {
-    return which("wacli") ? { ok: true } : { ok: false, missing: "wacli is not installed; pair with `wacli auth`, then `wacli sync`" };
+    if (!which("wacli")) return { ok: false, missing: "wacli is not installed: ambient setup --source whatsapp" };
+    const st = parseJson<any>("wacli", await wacli("auth.status", []).catch(() => "{}"));
+    return st?.data?.authenticated
+      ? { ok: true }
+      : { ok: false, missing: "WhatsApp is not paired: ambient setup --source whatsapp" };
   },
   collect: (win) => collectWhatsapp(win),
 };

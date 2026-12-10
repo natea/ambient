@@ -102,7 +102,7 @@ export const granola: Adapter = {
   label: "Granola meetings",
   defaultEnabled: true,
   async available() {
-    return loadSaved()?.refresh_token || loadSaved()?.access_token ? { ok: true } : { ok: false, missing: "Granola is not connected; run `ambient connect granola`" };
+    return loadSaved()?.refresh_token || loadSaved()?.access_token ? { ok: true } : { ok: false, missing: "Granola is not connected: ambient setup --source granola" };
   },
   async collect(win) {
     const g = await granolaMcp();

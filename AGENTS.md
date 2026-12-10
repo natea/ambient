@@ -31,7 +31,8 @@ These come from the `personal-context-harvest` and `share-review` specs. Don't w
 |---|---|
 | `src/cli.ts`, `src/commands/` | One file per subcommand |
 | `src/adapters/` | One adapter per source; all registered in `src/adapters/index.ts` |
-| `src/exec.ts` | Runs external CLIs (`gog`, `wacli`, Slackdump, Printing Press CLIs) with read-only allow-lists |
+| `src/exec.ts` | Runs external CLIs (`gog`, `wacli`, Slackdump, Printing Press CLIs) with read-only allow-lists, plus the separate allow-list of sign-in commands `ambient setup` may run |
+| `src/tools.ts`, `src/setup.ts`, `tools.json`, `scripts/pin-tool.ts` | `ambient setup`: pinned tool versions with checksums, download and install into ambient's own `bin` folder (used before the PATH) |
 | `src/extract.ts` | Turns records into extracts (`drafts()`), condenses long ones, flags sensitive topics |
 | `src/packet.ts`, `src/schema.ts`, `src/importer.ts` | Handoff packet, digest schema and caps, import |
 | `src/review.ts`, `src/scrub.ts`, `src/share.ts`, `src/oa.ts` | Review, share scrub, Open Artifacts writes |

@@ -123,12 +123,12 @@ export async function collectSlack(win: Window, s: SourceSettings): Promise<Ambi
 }
 
 export async function slackAvailable(s: SourceSettings): Promise<Availability> {
-  if (!which("slackdump")) return { ok: false, missing: "Slackdump is not installed (https://github.com/rusq/slackdump/releases)" };
+  if (!which("slackdump")) return { ok: false, missing: "Slackdump is not installed: ambient setup --source slack" };
   const want = s.workspaces ?? [];
-  if (!want.length) return { ok: false, missing: "no Slack workspace enabled yet: ambient harvest --slack-workspace <name>" };
+  if (!want.length) return { ok: false, missing: "no Slack workspace enabled yet: ambient setup --source slack" };
   const have = parseWorkspaceList(await slackdump("workspace.list", []));
   const gone = want.filter((w) => !have.includes(w));
-  if (gone.length) return { ok: false, missing: `not signed in to ${gone.join(", ")} in Slackdump: slackdump workspace new <name>` };
+  if (gone.length) return { ok: false, missing: `not signed in to ${gone.join(", ")} in Slackdump: ambient setup --source slack` };
   return { ok: true };
 }
 

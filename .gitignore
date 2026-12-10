@@ -8,3 +8,12 @@ digests/
 _site/
 video/node_modules/
 video/out/
+
+# ambient output you write to a file (packets, shared rows, synthesis). Keep them out of git.
+packet*.md
+*.packet.md
+shared*.json
+synthesis*.md
+ambient-out/
+auth/
+!prompts/*.md
