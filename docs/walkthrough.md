@@ -88,6 +88,8 @@ The page and name are saved, so next time `bun run ambient share` is enough. Eac
 - `bun run ambient share --log` shows the local log.
 - `bun run ambient share --withdraw offers.2` takes one back.
 
+To write the shared items to a file instead, use `--to file:~/shared.json`. Like `handoff --out`, a file inside a git repo is refused unless git ignores it, so your words can't be committed by accident. See [Your data](data.md#files-you-write-yourself).
+
 ## Optional: the built-in digest
 
 ```sh

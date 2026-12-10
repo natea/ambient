@@ -141,9 +141,11 @@ This collects the last 14 days from your ready sources into ambient's private fo
 
 Follow the [Walkthrough](walkthrough.md): review your extracts, hand the packet to your own assistant, import its reply, review each item, and share only what you approve.
 
+[Your data](data.md) explains where everything is kept and what leaves your Mac.
+
 ## If something goes wrong
 
 - **A source says it's unavailable.** Run `ambient harvest --sources` or `ambient setup --check` to see what's missing for each one. Fix it with `ambient setup --source <name>`, or see that source in [Setting up sources](sources.md).
 - **macOS blocks a tool the first time it runs.** Setup prints the fix, which clears macOS's quarantine flag, for example `xattr -d com.apple.quarantine ~/Library/Application\ Support/ambient/bin/slackdump`.
 - **A tool download is refused or fails.** Setup keeps going with the other tools. You can install that one by hand from [Setting up sources](sources.md).
-- **You want to remove everything.** Run `bun unlink` in the `ambient` folder, then delete `~/Library/Application Support/ambient/`. That removes your harvested data, settings, sign-in tokens ambient keeps, and any tools setup installed.
+- **You want to remove everything.** Run `bun unlink` in the `ambient` folder, then delete `~/Library/Application Support/ambient/`. That removes your harvested data, settings, sign-in tokens ambient keeps, and any tools setup installed. See [Your data](data.md#deleting-it).

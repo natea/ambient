@@ -23,6 +23,7 @@ These come from the `personal-context-harvest` and `share-review` specs. Don't w
 - **Read-only collectors.** A collector must have no way to send, post, delete or change anything. Every external CLI goes through `src/exec.ts`, which enforces an allow-list per tool. A tool without an enforced read-only mode is not used (that's why iMessage reads `chat.db` directly instead of using `imsg`).
 - **Raw data stays on the Mac.** Data lives in `~/Library/Application Support/ambient/` (mode 700). Text leaves only as (a) extracts sent to the LLM the person configured, (b) the packet they approved, (c) items they approved for sharing. Each is logged.
 - **No identifiers in extracts.** No file paths, emails, phone numbers, record ids or full URLs. `redact()` and the share scrub check this; tests should too.
+- **Output files stay out of git.** Any command that writes a file the person names goes through `guardOutput()` in `src/safe-path.ts`, which refuses a path inside a git repo that git would not ignore.
 - **Off by default** for anything personal or paid (messages, social, iMessage). Sources that need a tool or sign-in report what's missing instead of failing the harvest.
 
 ## Layout
@@ -32,6 +33,7 @@ These come from the `personal-context-harvest` and `share-review` specs. Don't w
 | `src/cli.ts`, `src/commands/` | One file per subcommand |
 | `src/adapters/` | One adapter per source; all registered in `src/adapters/index.ts` |
 | `src/exec.ts` | Runs external CLIs (`gog`, `wacli`, Slackdump, Printing Press CLIs) with read-only allow-lists, plus the separate allow-list of sign-in commands `ambient setup` may run |
+| `src/safe-path.ts` | Refuses (or asks before) writing a user-chosen output file inside a git repo that would not ignore it |
 | `src/tools.ts`, `src/setup.ts`, `tools.json`, `scripts/pin-tool.ts` | `ambient setup`: pinned tool versions with checksums, download and install into ambient's own `bin` folder (used before the PATH) |
 | `src/extract.ts` | Turns records into extracts (`drafts()`), condenses long ones, flags sensitive topics |
 | `src/packet.ts`, `src/schema.ts`, `src/importer.ts` | Handoff packet, digest schema and caps, import |

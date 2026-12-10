@@ -18,6 +18,6 @@ bun test
 
 Optional: run `bun link` once in this folder to get a global `ambient` command that works from any folder (it lives in `~/.bun/bin`, which must be on your PATH). After that, `bun run ambient harvest` becomes `ambient harvest`. It runs this checkout's code, so `git pull` updates it. Undo with `bun unlink` in this folder.
 
-Start here: [docs/getting-started.md](docs/getting-started.md). Step by step: [docs/walkthrough.md](docs/walkthrough.md). Setting up sources: [docs/sources.md](docs/sources.md).
+Start here: [docs/getting-started.md](docs/getting-started.md). Step by step: [docs/walkthrough.md](docs/walkthrough.md). Setting up sources: [docs/sources.md](docs/sources.md). Your data: [docs/data.md](docs/data.md).
 
 Data lives in `~/Library/Application Support/ambient/` (owner-only), outside this repo. Files you ask for with `handoff --out`, `share --to file:` or `synthesize --out` are refused inside a git repo unless git ignores them (`--allow-repo` overrides). Nothing leaves the Mac except the packet you hand to your assistant, text sent to the LLM you configured, and items you approve for sharing; each is logged (`ambient share --log`).
