@@ -1,0 +1,68 @@
+name: Pages
+
+# Builds the GitHub Pages site at https://natea.github.io/ambient/
+#   /        landing page and explainer video (site/)
+#   /docs/   the docs/ folder, built with MkDocs Material
+#   /specs/  the openspec/ folder, built with Spek
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - "openspec/**"
+      - "mkdocs.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, so Spek can date the changes
+
+      - name: Landing page
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+
+      - name: Build the docs (MkDocs Material)
+        run: uvx --with mkdocs-material mkdocs build --site-dir _site/docs
+
+      - name: Build the specs (Spek)
+        uses: spekhq/spek@ee22f6f099d9cfeee636ab4a86c31c43627463ed # v1.21.0
+        with:
+          spek-version: ee22f6f099d9cfeee636ab4a86c31c43627463ed # v1.21.0
+          title: "ambient - OpenSpec"
+          output-path: _site/specs/index.html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

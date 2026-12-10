@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ambient</title>
+<meta name="description" content="Find what a small group has in common from each person's own recent work, without anyone handing over their raw data.">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #1d1b18;
+    --muted: #5f5a52;
+    --line: #e6e1d8;
+    --accent: #d9480f;
+    --accent-soft: #fff1e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412;
+      --surface: #1e1c19;
+      --text: #f1ede6;
+      --muted: #aaa398;
+      --line: #34302a;
+      --accent: #ff8a4c;
+      --accent-soft: #2b1d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 56px 16px 72px; }
+  header .name { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 10px 0 16px; letter-spacing: -.01em; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0; }
+  .video { margin: 36px 0 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .video video { display: block; width: 100%; height: auto; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 36px 0; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h2 { font-size: 18px; margin: 0 0 6px; }
+  .card h2::after { content: " →"; color: var(--accent); }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  h3 { font-size: 20px; margin: 44px 0 12px; }
+  ol.flow { padding-left: 22px; margin: 0; }
+  ol.flow li { margin: 6px 0; }
+  ol.flow b { font-weight: 600; }
+  .promise { background: var(--accent-soft); border-radius: 12px; padding: 18px 20px; margin-top: 28px; }
+  .promise ul { margin: 8px 0 0; padding-left: 20px; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="name">ambient</div>
+    <h1>Find what your group has in common, without handing over your data.</h1>
+    <p class="lede">The best signal about what someone is building and curious about is scattered across their own AI chats, meetings, calendar, browser and messages. Ambient gathers your own recent output on your own Mac, lets you review it, and shares only what you approve with your group.</p>
+  </header>
+
+  <div class="video" id="video">
+    <video controls preload="metadata" playsinline poster="ambient-explainer.jpg"
+           onerror="document.getElementById('video').hidden = true">
+      <source src="ambient-explainer.mp4" type="video/mp4"
+              onerror="document.getElementById('video').hidden = true">
+    </video>
+  </div>
+
+  <nav class="links">
+    <a class="card" href="docs/getting-started/">
+      <h2>Start here</h2>
+      <p>Install ambient and get your first harvest working.</p>
+    </a>
+    <a class="card" href="docs/">
+      <h2>Documentation</h2>
+      <p>The walkthrough, and how to set up each source.</p>
+    </a>
+    <a class="card" href="specs/">
+      <h2>Proposals and specs</h2>
+      <p>What's built, what's planned, and why, as OpenSpec changes.</p>
+    </a>
+  </nav>
+
+  <h3>How it works</h3>
+  <ol class="flow">
+    <li><b>Harvest</b> your own recent output, the last 14 days from sources you turn on, into a private folder on your Mac.</li>
+    <li><b>Review</b> short extracts. Drop anything you don't want to use.</li>
+    <li><b>Hand off</b> a packet to the assistant you already use. It writes a digest of your projects, interests, offers and needs.</li>
+    <li><b>Import</b> the digest and review each item. Everything starts unshared.</li>
+    <li><b>Share</b> only the items you approve to your group's private pilot page.</li>
+    <li><b>Synthesize</b> across the group: overlaps, differences and opportunities, each with a small test to try.</li>
+  </ol>
+
+  <div class="promise">
+    <b>The promise</b>
+    <ul>
+      <li>Raw data never leaves your Mac.</li>
+      <li>Collectors are read-only, and keep only your own words.</li>
+      <li>Nothing is shared until you approve it, item by item.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Open source on <a href="https://github.com/natea/ambient">GitHub</a>. Part of the ambient discovery pilot.
+  </footer>
+</main>
+</body>
+</html>

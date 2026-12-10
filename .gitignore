@@ -4,3 +4,7 @@ node_modules/
 out/
 pilot-page/dist/
 excalidraw.log
+digests/
+_site/
+video/node_modules/
+video/out/

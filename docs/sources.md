@@ -1,6 +1,138 @@
-# Setting up sources: Slack, Reddit and X
+# Setting up sources
 
-Ambient only ever reads things you wrote yourself. Each source below is off until you turn it on.
+Ambient only ever reads things you wrote yourself. Four sources are on by default. The rest stay off until you turn them on.
+
+| Source | On by default | What goes into extracts | Needs |
+|---|---|---|---|
+| [Claude Code](#claude-code) | Yes | Session titles and your first few messages per session | Nothing |
+| [Granola](#granola) | Yes | Meeting titles, your notes and the summary | `ambient connect granola` |
+| [Chrome history](#chrome-history) | Yes | Sites you visited on 2 or more days, with page titles | `chrome-history-pp-cli` |
+| [Google Calendar](#google-calendar) | Yes | Event titles per day | `gog`, signed in read-only |
+| [Gmail](#gmail) | No | Messages you sent | `gog`, signed in read-only |
+| [WhatsApp](#whatsapp) | No | Messages you sent | `wacli`, paired as a linked device |
+| [LinkedIn](#linkedin) | No | Your own posts | `uvx`, plus a LinkedIn sign-in |
+| [Slack](#slack-works-today) | No | Messages you sent, per workspace | Slackdump |
+| [Reddit](#reddit-not-connected-yet) | No | Not connected yet | |
+| [X / Twitter](#x-twitter-not-connected-yet) | No | Not connected yet | |
+
+Check what's on and what's missing:
+
+```bash
+bun run ambient harvest --sources
+```
+
+Turn sources on or off (the setting is saved):
+
+```bash
+bun run ambient harvest --enable gmail,whatsapp
+bun run ambient harvest --disable chrome
+```
+
+If a source is on but its tool isn't installed or signed in, the harvest still finishes and the report says what's missing.
+
+## Claude Code
+
+Nothing to set up. Ambient reads the transcripts Claude Code already keeps in `~/.claude/projects`.
+
+What ambient does with it:
+- It keeps only what you typed and each session's title. Claude's replies and tool output are never stored.
+- For a slash command, it keeps only the arguments you typed.
+- Each session becomes one extract: its title, how many messages you sent, and the start of your first three.
+
+## Granola
+
+Sign in once:
+
+```bash
+bun run ambient connect granola
+```
+
+This opens Granola's approval page in your browser. Approve it there and the command finishes by itself. The sign-in is saved in ambient's private folder and refreshed when it expires.
+
+What ambient does with it:
+- It uses only two read-only Granola tools, to list your meetings and read them.
+- It reads only meetings you recorded yourself, not ones others shared with you.
+- It keeps each meeting's title, your own typed notes and Granola's summary. It does not read transcripts.
+
+## Chrome history
+
+Needs `chrome-history-pp-cli` on your PATH. It's a [Printing Press](https://printingpress.dev) CLI. Install it with:
+
+```bash
+bunx @mvanhorn/printing-press-library install chrome-history --cli-only
+```
+
+Or download `chrome-history-pp-cli-darwin-arm64` (Apple Silicon) or `-darwin-amd64` (Intel) from [its release page](https://github.com/mvanhorn/printing-press-library/releases/tag/chrome-history-current), rename it to `chrome-history-pp-cli`, and put it somewhere on your PATH, for example `~/.local/bin`.
+
+What ambient does with it:
+- It keeps only the site name and page titles for each day. Full web addresses and search terms are never stored.
+- Page titles that look like a web address or a search are dropped.
+- For mail and chat sites (Gmail, Outlook, WhatsApp Web, Slack, Discord, LinkedIn messages and similar), only the site name is kept, because those page titles show other people's names and subjects.
+- Only sites you visited on 2 or more days make it into extracts, up to 40.
+
+## Google Calendar
+
+Needs [`gog`](https://github.com/openclaw/gogcli) (0.30 or later) signed in **read-only**:
+
+```bash
+gog auth add you@example.com --services gmail,calendar --readonly
+```
+
+This one sign-in also covers Gmail. If your `gog` sign-in has write access, ambient refuses to use it and tells you to sign in again read-only. Ambient also blocks every `gog` command except the few read commands it needs, so it can't create events or send mail.
+
+What ambient does with it:
+- It keeps event titles and times. Attendees, locations, descriptions and links are dropped.
+- Each day's event titles become one extract.
+- Your busy and free times are reduced to half-day blocks. These are kept for sharing your availability and never go into the packet.
+
+## Gmail
+
+Uses the same read-only `gog` sign-in as Google Calendar above. Then turn it on:
+
+```bash
+bun run ambient harvest --enable gmail
+```
+
+If you have more than one `gog` account, choose one with `--handle gmail=you@example.com`.
+
+What ambient does with it:
+- It searches only messages you sent (`from:me`) in the harvest window.
+- Quoted replies, forwarded messages and signatures are cut, because quoted text is someone else's words.
+- Each sent message becomes one extract.
+
+## WhatsApp
+
+Needs [`wacli`](https://wacli.sh) (0.27 or later). `wacli` connects as a linked device, the same way WhatsApp Web does. It is not an official WhatsApp app.
+
+1. Pair once: run `wacli auth` and scan the QR code with WhatsApp on your phone (Settings → Linked devices → Link a device).
+2. Download your messages: `wacli sync`. Ambient reads `wacli`'s local copy, so run `wacli sync` again before a harvest to pick up new messages.
+3. Turn it on:
+   ```bash
+   bun run ambient harvest --enable whatsapp
+   ```
+
+What ambient does with it:
+- It lists only messages you sent (`--from-me`). Other people's messages are never read.
+- It runs `wacli` in read-only mode and allows only the command that lists messages, so it can't send anything.
+- Each sent message becomes one extract.
+
+## LinkedIn
+
+Needs `uvx`, which comes with [uv](https://docs.astral.sh/uv/). Sign in to LinkedIn once:
+
+```bash
+uvx linkedin-scraper-mcp@latest --login
+```
+
+This opens a browser where you sign in to LinkedIn. The session is kept in `~/.linkedin-mcp/profile`. Then turn it on:
+
+```bash
+bun run ambient harvest --enable linkedin
+```
+
+What ambient does with it:
+- It makes one read-only call per harvest, reading the posts on your own profile.
+- Reposts and quoted posts by other people are dropped.
 
 ## Slack (works today)
 
@@ -48,7 +180,7 @@ Slack's own "Export data" (workspace settings) is admin-only and exports the who
 
 Ambient does not have an importer for this archive yet. Tell Nate once you have the zip and one will be built (reading only your own posts and comments).
 
-## X / Twitter (not connected yet)
+## X (Twitter, not connected yet)
 
 There are three routes, and the cheapest that works is the archive.
 

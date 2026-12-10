@@ -1,0 +1,59 @@
+site_name: ambient docs
+site_description: Harvest your own output on your Mac, review it, and share only what you approve.
+site_url: https://natea.github.io/ambient/docs/
+repo_url: https://github.com/natea/ambient
+repo_name: natea/ambient
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: _site/docs
+strict: true
+
+nav:
+  - Home: index.md
+  - Start here: getting-started.md
+  - Walkthrough: walkthrough.md
+  - Setting up sources: sources.md
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+validation:
+  links:
+    absolute_links: ignore
+    unrecognized_links: ignore
