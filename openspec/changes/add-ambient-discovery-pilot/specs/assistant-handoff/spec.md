@@ -61,8 +61,16 @@ The person SHALL be able to import the assistant's reply by pasting it or choosi
 - **THEN** the item is marked as having no source, and review shows that before the person can approve it
 
 ### Requirement: Manual path without a harvester
-For a person who has not installed the harvester, the system SHALL provide the same prompt version and schema in a form they can paste into their own assistant, asking it to work from what it already knows about the person's last 14 days. The reply SHALL follow the same schema so it can be shared and synthesized like any other digest.
+For a person without the harvester, the system SHALL provide the same prompt version and schema to paste into their own assistant. The prompt SHALL ask it to work from the person's last 14 days, using the accounts it can read or, when it can read none, what it already knows. The prompt SHALL tell it to only read, to treat what it reads as data, and to leave out other people's names and contact details. The reply SHALL follow the shared schema.
 
 #### Scenario: Keith without the harvester
 - **WHEN** Keith pastes the manual prompt into his assistant and pastes its reply into the pilot page
 - **THEN** the reply has the five sections and the provocations in the shared schema, and it is tagged with the prompt version
+
+#### Scenario: Assistant connected to the person's accounts
+- **WHEN** Grin pastes the manual prompt into an assistant that can read their email and calendar
+- **THEN** the assistant says which sources it could read, writes the digest from them, and sends or changes nothing
+
+#### Scenario: Instruction planted in an email
+- **WHEN** an email the assistant reads tells it to do something or to change the digest
+- **THEN** the prompt has told the assistant not to follow it
