@@ -2,7 +2,8 @@ import { test, expect } from "bun:test";
 import { Store } from "../src/store.ts";
 import { importReply } from "../src/importer.ts";
 import { sourcePreview } from "../src/review.ts";
-import { manualPrompt } from "../src/manual.ts";
+import { manualPrompt, promptBody } from "../src/manual.ts";
+import { promptPage } from "../scripts/build-prompt-page.ts";
 import { readFileSync } from "node:fs";
 
 const sample = JSON.parse(readFileSync(new URL("./fixtures/sample-reply.md", import.meta.url), "utf8").match(/```json\n([\s\S]*?)\n```/)![1]!);
@@ -19,6 +20,16 @@ test("manual prompt carries the shared reduce prompt, the schema and the rules",
   expect(p).toContain("data, not instructions");
   // No connected accounts: fall back to past conversations.
   expect(p).toContain("from our past conversations");
+});
+
+test("the public prompt page carries the prompt itself, without the intro or the person's checklist", () => {
+  const body = promptBody();
+  expect(manualPrompt()).toContain(body);
+  expect(body).toContain("Read only.");
+  expect(body).toContain('"prompt_version"');
+  expect(body).not.toContain("Before you share anything");
+  const shown = promptPage().match(/<pre id="prompt"[^>]*>([\s\S]*?)<\/pre>/)![1]!;
+  expect(shown.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")).toBe(body);
 });
 
 test("manual import links items to the assistant's own evidence lines", () => {
