@@ -86,7 +86,7 @@ Each sign-in uses the tool's own flow:
 - **Google Calendar and Gmail:** setup asks for your Google email, then opens a Google sign-in in your browser with read-only access. Afterwards it checks that the access really is read-only.
 - **Granola:** an approval page opens in your browser.
 - **WhatsApp:** a QR code you scan from WhatsApp on your phone (Settings, then Linked devices).
-- **Slack:** setup shows a note about workspace policies, asks for a short name for the workspace, and asks whether the workspace's policy allows this. Only then does Slackdump open its sign-in.
+- **Slack:** setup shows a note about workspace policies, asks for a short name for the workspace, and asks whether the workspace's policy allows this. Only then does Slackdump open its sign-in. Setup lists Slackdump's three ways to sign in first. If you sign in to Slack with Google, pick **User Browser** and quit Chrome (Cmd-Q) before you do, or pick **QR Code**, which works with Chrome open. Afterwards setup asks Slack whether the sign-in worked, and offers another try if it didn't.
 - **LinkedIn:** a LinkedIn sign-in in a browser window. This needs `uv`. If you don't have it, setup prints the one-line install.
 - **X and Reddit:** setup asks for your handle. These use a paid API key you add to your shell profile.
 

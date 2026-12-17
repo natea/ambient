@@ -2,7 +2,7 @@ import { type Args, str } from "../args.ts";
 import { loadConfig, saveConfig, type Config } from "../config.ts";
 import { ADAPTERS } from "../adapters/index.ts";
 import type { Adapter } from "../adapters/types.ts";
-import { SLACK_POLICY_NOTE } from "../adapters/slack.ts";
+import { SLACK_POLICY_NOTE, SLACK_SIGNIN_HELP, slackSignInState } from "../adapters/slack.ts";
 import { interactive, ask } from "../tty.ts";
 import { which, signIn } from "../exec.ts";
 import { loadManifest, install, binDir, latestRelease, ChecksumMismatch, type Manifest } from "../tools.ts";
@@ -153,6 +153,18 @@ export async function run(a: Args): Promise<number> {
   return 0;
 }
 
+/** Sign in to one Slack workspace, then ask Slack whether it worked. Offers another try when it didn't. */
+async function slackSignIn(name: string): Promise<boolean> {
+  for (;;) {
+    console.log(SLACK_SIGNIN_HELP);
+    await signIn("slackdump", ["workspace", "new", name]);
+    const { missing, refused } = await slackSignInState([name]);
+    if (!missing.length && !refused.length) { console.log(`  Signed in to ${name}.`); return true; }
+    console.log(`  The sign-in to ${name} didn't work${missing.length ? "" : ": Slack refused it"}.`);
+    if (!(await yes("  Try again?", true))) return false;
+  }
+}
+
 async function signInStep(src: string, cfg: Config) {
   switch (src) {
     case "gcal":
@@ -174,17 +186,16 @@ async function signInStep(src: string, cfg: Config) {
       const enabled = cfg.sources.slack?.workspaces ?? [];
       for (const w of enabled) {
         if (await yes(`  Sign in to ${w} again (Slackdump asks to replace the old sign-in)?`, true))
-          await signIn("slackdump", ["workspace", "new", w]);
+          if (!(await slackSignIn(w))) return;
       }
       if (enabled.length && !(await yes("  Add another workspace?", false))) return;
-      console.log(`\n${SLACK_POLICY_NOTE}\n`);
       const name = await ask("  A short name for the workspace (letters, numbers, dashes): ");
       if (!/^[\w.-]+$/.test(name)) { console.log("  Skipped: that name has characters Slackdump can't use."); return; }
+      if (enabled.includes(name)) { await slackSignIn(name); return; }
+      console.log(`\n${SLACK_POLICY_NOTE}\n`);
       if (!(await yes(`  Does ${name}'s policy allow this?`, false))) { console.log(`  Not enabled: ${name}. Nothing from it will be read.`); return; }
-      const have = cfg.sources.slack?.workspaces ?? [];
-      const code = await signIn("slackdump", ["workspace", "new", name]);
-      if (code === 0 && !have.includes(name)) {
-        cfg.sources.slack = { ...(cfg.sources.slack ?? { enabled: true }), enabled: true, workspaces: [...have, name] };
+      if (await slackSignIn(name)) {
+        cfg.sources.slack = { ...(cfg.sources.slack ?? { enabled: true }), enabled: true, workspaces: [...enabled, name] };
         saveConfig(cfg);
       }
       return;

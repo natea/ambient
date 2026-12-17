@@ -17,6 +17,15 @@ Some workspaces (often company ones) forbid exporting messages this way. Only yo
 from the harvest window are searched, and the search output is deleted once it has been read.
 Enable this workspace only if its rules allow it.`;
 
+/** Shown before Slackdump opens its sign-in menu. */
+export const SLACK_SIGNIN_HELP = `  Slackdump asks how to sign in. Pick one:
+    Interactive   A clean browser window. Works if you sign in to Slack with email and password.
+    User Browser  Your own Chrome, so Google sign-in works. Quit Chrome first (Cmd-Q),
+                  or it fails with "Opening in existing browser session".
+    QR Code       Works with Chrome open. In Slack, click the workspace name, choose
+                  "Sign in on mobile", right-click the QR code, choose "Copy Image Address",
+                  and paste it into Slackdump.`;
+
 /** Workspace names from `slackdump workspace list` (the current one is marked "=>"). */
 export function parseWorkspaceList(out: string): string[] {
   const names: string[] = [];
@@ -141,18 +150,32 @@ export async function collectSlack(win: Window, s: SourceSettings): Promise<Ambi
   return out;
 }
 
+/**
+ * Which of these workspaces have a working Slackdump sign-in. Missing means never signed in (or the
+ * sign-in was replaced and the new one failed); an error means Slack refused the saved sign-in.
+ */
+export async function slackSignInState(want: string[]): Promise<{ missing: string[]; refused: string[] }> {
+  let have: string[] = [];
+  try {
+    have = parseWorkspaceList(await slackdump("workspace.list", []));
+  } catch (e) {
+    // Slackdump exits with an error when no workspace is saved at all.
+    if (!/no authenticated workspaces/i.test(String(e))) throw e;
+  }
+  const missing = want.filter((w) => !have.includes(w));
+  // A saved sign-in can still be expired. Ask Slack; if that check itself can't run, let the harvest report it.
+  let errors = new Map<string, string>();
+  if (missing.length < want.length) try { errors = parseWorkspaceErrors(await slackdump("workspace.list", ["-a"])); } catch {}
+  return { missing, refused: want.filter((w) => errors.has(w)) };
+}
+
 export async function slackAvailable(s: SourceSettings): Promise<Availability> {
   if (!which("slackdump")) return { ok: false, missing: "Slackdump is not installed: ambient setup --source slack" };
   const want = s.workspaces ?? [];
   if (!want.length) return { ok: false, missing: "no Slack workspace enabled yet: ambient setup --source slack" };
-  const have = parseWorkspaceList(await slackdump("workspace.list", []));
-  const gone = want.filter((w) => !have.includes(w));
-  if (gone.length) return { ok: false, missing: `not signed in to ${gone.join(", ")} in Slackdump: ambient setup --source slack` };
-  // A saved sign-in can still be expired. Ask Slack; if that check itself can't run, let the harvest report it.
-  let errors = new Map<string, string>();
-  try { errors = parseWorkspaceErrors(await slackdump("workspace.list", ["-a"])); } catch {}
-  const bad = want.filter((w) => errors.has(w));
-  if (bad.length) return { ok: false, missing: `Slack sign-in for ${bad.join(", ")} has expired or was refused: ambient setup --source slack` };
+  const { missing, refused } = await slackSignInState(want);
+  if (missing.length) return { ok: false, missing: `not signed in to ${missing.join(", ")} in Slackdump: ambient setup --source slack` };
+  if (refused.length) return { ok: false, missing: `Slack sign-in for ${refused.join(", ")} has expired or was refused: ambient setup --source slack` };
   return { ok: true };
 }
 

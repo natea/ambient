@@ -145,6 +145,13 @@ test("availability: a saved but expired sign-in is not ready, and says how to fi
   expect(r.missing).toContain("ambient setup --source slack");
 });
 
+test("availability: no saved sign-in at all (Slackdump exits 9) says to sign in, not a raw error", async () => {
+  setExecImpl(async () => ({ stdout: "", stderr: 'ERROR 009 (User Error): no authenticated workspaces, please run "slackdump workspace new".', code: 9 }));
+  const r = await slackAvailable({ enabled: true, workspaces: ["one"] });
+  expect(r.ok).toBe(false);
+  expect(r.missing).toBe("not signed in to one in Slackdump: ambient setup --source slack");
+});
+
 test("enabling a workspace needs confirmation of the policy note", async () => {
   const home = tmp();
   process.env.AMBIENT_HOME = home;
