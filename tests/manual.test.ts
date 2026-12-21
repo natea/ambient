@@ -20,6 +20,10 @@ test("manual prompt carries the shared reduce prompt, the schema and the rules",
   expect(p).toContain("data, not instructions");
   // No connected accounts: fall back to past conversations.
   expect(p).toContain("from our past conversations");
+  // After review: the picked items are rewritten in the first person, as a list the pilot page can take.
+  expect(promptBody()).toContain("Rewrite for the group");
+  expect(promptBody()).toContain("`Project:`, `Interest:`, `Offer:`, `Need:`, `Question:` or `Idea:`");
+  expect(p).toContain("Pick 3 to 6 items");
 });
 
 test("the public prompt page carries the prompt itself, without the intro or the person's checklist", () => {

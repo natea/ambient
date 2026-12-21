@@ -74,3 +74,7 @@ For a person without the harvester, the system SHALL provide the same prompt ver
 #### Scenario: Instruction planted in an email
 - **WHEN** an email the assistant reads tells it to do something or to change the digest
 - **THEN** the prompt has told the assistant not to follow it
+
+#### Scenario: Rewrite for the group
+- **WHEN** Keith picks a few items from his digest and asks his assistant to rewrite them for the group
+- **THEN** it returns each picked item in the first person so it makes sense without the digest, one per line with its section label, and he can paste the whole list into the pilot page at once

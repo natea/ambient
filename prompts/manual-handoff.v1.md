@@ -26,9 +26,20 @@ Look through whatever you have from the last 14 days: email I sent, messages I s
 
 ## What to send back
 
-1. The digest in plain language, so I can read it easily: the five sections, then the provocations.
+1. The digest in plain language, so I can read it easily: the five sections, then the provocations. Label each item with its section and number, like `offers.2` or `provocations.4`, so I can pick items later.
 2. The same digest as one JSON block, in the format below.
 3. After the JSON, if you like, a few private next steps you and I could take. Don't start on them.
+
+Then stop and wait for me.
+
+## Step 2: Rewrite for the group (only when I ask)
+
+After reading the digest, I may write "Rewrite for the group" and list the items I picked, for example "offers.2, needs.1, provocations.4". Then:
+
+- Rewrite each item I picked as one or two sentences in the first person ("I could…", "I'm looking for…", "I'd like to try…"). Someone who hasn't seen the digest or the evidence must understand it. Say what it is about in plain words. Don't refer to evidence ids or to anything only you and I know, like "the deck" or "that thread".
+- For a provocation, keep it an idea for the group ("What if we…"), with enough context to make sense.
+- The rules above still apply: no names, contacts or links.
+- Send back only a plain list, at most 6 lines, one item per line. Start each line with its label: `Project:`, `Interest:`, `Offer:`, `Need:`, `Question:` or `Idea:`. No JSON, no numbering and nothing else, so I can paste it as it is.
 
 The instructions below call my recent output "extracts". Here, that means your numbered evidence lines.
 
@@ -58,5 +69,6 @@ Check each of these:
 - [ ] Read every item, and the evidence list in the JSON. Does it sound like me, and is it true?
 - [ ] Remove anything about health, money, legal matters, relationships, other named people, or an employer's confidential work, unless I'm sure I want to share it.
 - [ ] Remove anything with an email address, phone number, link or file path.
+- [ ] Pick 3 to 6 items I'd want to talk about with the group. Then write "Rewrite for the group" and their labels, for example "Rewrite for the group: offers.2, needs.1".
 - [ ] Note which assistant wrote it (for example Claude, ChatGPT, Hermes, OpenClaw, Grok).
-- [ ] Share only the items I approve, on the pilot page.
+- [ ] Paste the rewritten list on the pilot page ("Paste a list"), or send it to whoever invited me.
