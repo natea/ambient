@@ -9,6 +9,7 @@ export const DEFAULT_PACKET_WORDS = 8000;
 const SOURCE_NAMES: Record<string, string> = {
   "claude-code": "AI coding sessions", "claude-ai": "AI chats", granola: "Meetings", chrome: "Browsing",
   gcal: "Calendar", x: "X posts", reddit: "Reddit", linkedin: "LinkedIn", gmail: "Email I sent", whatsapp: "WhatsApp messages I sent", slack: "Slack messages I sent",
+  folders: "My documents",
 };
 
 export interface Packet {

@@ -13,6 +13,10 @@ const COMMANDS: Record<string, { summary: string; run: (argv: string[]) => Promi
     summary: "Connect a source that needs a sign-in (granola)",
     run: async (a) => (await import("./commands/connect.ts")).run(parseArgs(a)),
   },
+  folders: {
+    summary: "Add, list or remove folders of your own documents to read",
+    run: async (a) => (await import("./commands/folders.ts")).run(parseArgs(a)),
+  },
   harvest: {
     summary: "Collect your own recent output from connected sources into the local store",
     run: async (a) => (await import("./commands/harvest.ts")).run(parseArgs(a)),

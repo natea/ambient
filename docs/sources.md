@@ -14,6 +14,7 @@ The easy way to set up any source is `ambient setup` (see [Start here](getting-s
 | [WhatsApp](#whatsapp) | No | Messages you sent | `wacli`, paired as a linked device |
 | [LinkedIn](#linkedin) | No | Your own posts | `uvx`, plus a LinkedIn sign-in |
 | [Slack](#slack-works-today) | No | Messages you sent, per workspace | Slackdump |
+| [Folders](#folders-of-your-own-documents) | No | Each document's own title, date and opening lines | `ambient folders add`; `pdftotext` for PDFs |
 | [Reddit](#reddit-not-connected-yet) | No | Not connected yet | |
 | [X / Twitter](#x-twitter-not-connected-yet) | No | Not connected yet | |
 
@@ -202,6 +203,54 @@ What ambient does with it:
 - The search output goes to a temporary folder, which is deleted right after it is read.
 
 Slack's own "Export data" (workspace settings) is admin-only and exports the whole workspace, so ambient doesn't use it.
+
+## Folders of your own documents
+
+Point ambient at the folders where your work lives, like a project folder of plans, briefs and notes. Add a folder:
+
+```bash
+bun run ambient folders add ~/Documents/Bloom
+```
+
+Ambient asks you to confirm the folder holds only your own documents. Leave out shared folders, client files and anything other people wrote. Adding a folder turns this source on.
+
+Pin a folder for a current project whose brief is older than the harvest window:
+
+```bash
+bun run ambient folders add ~/Documents/Bloom --pin
+```
+
+A pinned folder is read whatever the dates, newest documents first, up to 20 documents and 20,000 words. Other folders give only documents changed in the window.
+
+Leave parts of a folder out with patterns, separated by commas:
+
+```bash
+bun run ambient folders add ~/Documents/Bloom --exclude "Archive/**,*.draft.md"
+```
+
+See your folders, or stop reading one:
+
+```bash
+bun run ambient folders list
+bun run ambient folders remove ~/Documents/Bloom
+```
+
+Running `ambient folders add` again on the same folder replaces its settings. `ambient setup --source folders` asks for folders too.
+
+**Formats.** Markdown and plain text are read directly. Word (`.doc`, `.docx`), RTF, OpenDocument, HTML and web archives go through macOS's own `textutil`. PDFs need `pdftotext`:
+
+```bash
+brew install poppler
+```
+
+Without it, PDFs are skipped and the harvest report says how many. Pages, Keynote and spreadsheets aren't read.
+
+What ambient does with it:
+- It only lists and reads. It never changes, moves or creates a file in your folders. `textutil` and `pdftotext` can only run in their read-only forms.
+- It skips hidden files and folders, `.git` and `node_modules`, links, and files over 5 MB. It stops after 2,000 files in one folder. The harvest report counts what it skipped.
+- File names and paths never reach an extract. A document's title is its own first heading or first line, and it is stored under a scrambled key instead of its path.
+- Each document becomes one extract: its title, the date it was last changed, its length and its opening lines. Long ones are condensed or cut like other extracts.
+- A document can quote other people, like pasted feedback or an email. You review each document's extract before anything is handed off, so drop anything that isn't yours.
 
 ## Reddit (not connected yet)
 

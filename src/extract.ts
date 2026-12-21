@@ -19,6 +19,8 @@ export interface Extract {
 }
 
 export const LONG_WORDS = 80;
+/** How much of a document goes into its draft. The usual long-extract step condenses or cuts it from there. */
+export const DOC_OPENING_WORDS = 150;
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 const cutWords = (t: string, n: number) => {
   const w = t.split(/\s+/).filter(Boolean);
@@ -73,6 +75,16 @@ export function drafts(records: AmbientRecord[]): Draft[] {
   // Calendar: one extract per day of event titles. Availability blocks stay out of the packet.
   for (const [d, rs] of groupBy((bySource.get("gcal") ?? []).filter((r) => r.kind === "event"), (r) => day(r.ts))) {
     out.push({ source: "gcal", text: `${d} calendar: ${rs.map((r) => r.title).join("; ")}`, records: rs });
+  }
+
+  // Folders: one extract per document. The title comes from the document, never its file name.
+  for (const r of bySource.get("folders") ?? []) {
+    const body = r.text.split("\n").map((l) => l.trim()).filter(Boolean);
+    // Drop the line the title came from, so the opening lines add something.
+    const first = body[0]?.replace(/^#{1,6}\s+/, "").replace(/^[*_`>\s-]+|[*_`\s]+$/g, "");
+    const rest = first && r.title?.startsWith(first.split(/\s+/).slice(0, 12).join(" ")) ? body.slice(1) : body;
+    const opening = cutWords(oneLine(rest.join(" ")), DOC_OPENING_WORDS);
+    out.push({ source: "folders", text: `${day(r.ts)} document "${r.title ?? "Untitled"}", ${words(r.text)} words${r.kind === "pinned-document" ? ", from a pinned folder" : ""}${opening ? `: ${opening}` : ""}`, records: [r] });
   }
 
   // Posts and own messages: one extract each.
