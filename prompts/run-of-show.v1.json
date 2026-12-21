@@ -1,0 +1,74 @@
+{
+  "version": "run-of-show.v1",
+  "segments": [
+    {
+      "title": "Opener",
+      "minutes": 5,
+      "purpose": "Set the frame: this is play, not planning. Confirm consent to record.",
+      "read_aloud": "This is a playful hour. Nobody is asked to propose a project, commit to anything, or agree with anyone. Reject ideas freely, change them, or combine them. We're recording so an AI can look for patterns afterwards. If you'd like anything you said taken out, tell Nate any time this week and it's removed before anything is analyzed. Is everyone OK with recording?",
+      "prompts": [
+        "Each person says yes or no to recording, out loud.",
+        "One sentence each: what's one thing you did with other people in the last two weeks that you enjoyed?"
+      ]
+    },
+    {
+      "title": "What our assistants noticed",
+      "minutes": 10,
+      "purpose": "A short round on the digests from the last two weeks. Skip it if nobody shared anything.",
+      "prompts": [
+        "What did your assistant get right about you, and what did it miss?",
+        "Did any item on the pilot page surprise you, yours or someone else's?"
+      ]
+    },
+    {
+      "title": "Solo sift",
+      "minutes": 7,
+      "purpose": "Everyone reads the 50 ideas on the pilot page alone, in silence.",
+      "prompts": [
+        "Mark two ideas you'd like to build on and one you'd reject.",
+        "If an idea gets you thinking of a different one, write that down too."
+      ]
+    },
+    {
+      "title": "Share picks",
+      "minutes": 10,
+      "purpose": "Two to three minutes each. No debate yet.",
+      "prompts": [
+        "Read one idea you'd build on and say what drew you to it.",
+        "Read the one you'd reject and say why."
+      ]
+    },
+    {
+      "title": "Remix",
+      "minutes": 18,
+      "purpose": "Discuss, challenge, combine and transform the picks. Don't look for consensus.",
+      "prompts": [
+        "Combine two picks from different categories. What do you get?",
+        "Take the most absurd idea anyone liked. What is the small, real version of it?",
+        "What would make this idea worse? Now flip that.",
+        "Who in Fractal, not just here, would light up at this, and why?",
+        "What would the first tiny test look like, if someone ever wanted one? (Nobody has to run it.)"
+      ]
+    },
+    {
+      "title": "New superpowers",
+      "minutes": 12,
+      "purpose": "Unseeded. Put the list away and imagine.",
+      "prompts": [
+        "Imagine Fractal Boston suddenly had one new superpower. What is it, and what would we do with it first?",
+        "What could this group do that none of us could do alone?",
+        "What's something you'd do tomorrow if four other people would do it with you?"
+      ]
+    },
+    {
+      "title": "Close",
+      "minutes": 8,
+      "purpose": "Reflect, then rate the session.",
+      "prompts": [
+        "One surprise each: something you hadn't considered before today.",
+        "Rate the session from 1 to 5 on the pilot page: was it enjoyable, did it feel safe, and is it worth repeating?",
+        "Reminder: ask Nate this week to remove anything you'd rather not have analyzed."
+      ]
+    }
+  ]
+}

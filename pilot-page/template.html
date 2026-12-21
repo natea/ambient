@@ -37,6 +37,23 @@ pre.prompt { white-space: pre-wrap; max-height: 360px; overflow: auto; font: 13p
 .warn { color: var(--warn); }
 ul.check { padding-left: 20px; }
 .empty { color: var(--muted); font-style: italic; }
+.grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .grid3 { grid-template-columns: 1fr; } }
+h4 { font-size: 15px; margin: 18px 0 6px; }
+.seg { border-top: 1px solid var(--line); padding: 10px 0; }
+.seg p { margin: 4px 0; }
+.segh { display:flex; justify-content: space-between; gap: 12px; }
+blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--bg); }
+ol.ideas { padding-left: 28px; }
+ol.ideas li { margin: 4px 0; }
+.lvl { display:inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-right: 4px; }
+.lvl-absurd { color: var(--warn); }
+.tabs { display:flex; gap:8px; margin:16px 0 0; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.prev { margin: 8px 0 0; }
+.prev .row { padding: 6px 0; }
+.prev .lab { flex: 0 0 120px; font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .prev .row { flex-direction: column; gap: 2px; } .prev .lab { flex: none; } }
 </style>
 </head>
 <body>
@@ -49,6 +66,8 @@ ul.check { padding-left: 20px; }
     <p class="meta">Anyone who can open this page can add or remove items, so only withdraw your own. Nothing here is public.</p>
   </div>
 
+  {{SESSION_KIT}}
+
   <h2>Shared so far</h2>
   <div id="live" class="status"></div>
   <div id="shared"><p class="empty">Loading…</p></div>
@@ -57,8 +76,9 @@ ul.check { padding-left: 20px; }
   <p>Use this if you don't run the <code>ambient</code> app. It takes about ten minutes.</p>
   <ol>
     <li>Copy the prompt below and paste it into the assistant that knows you best, or the one connected to your email, calendar and notes (Claude, ChatGPT, Hermes, OpenClaw, Grok…). It only needs to read. If it asks to send or change something, say no.</li>
-    <li>Read what comes back. Keep only items that are true and that you're happy to share.</li>
-    <li>Add each item here, one at a time.</li>
+    <li>Read what comes back. Pick 3 to 6 items that are true and that you'd want to talk about with the group.</li>
+    <li>Type "Rewrite for the group" and their labels, for example <code>Rewrite for the group: offers.2, needs.1</code>. Your assistant sends back a short list that makes sense on its own.</li>
+    <li>Paste that list below with "Paste a list", or add items one at a time.</li>
   </ol>
   <details>
     <summary>The prompt (version {{PROMPT_VERSION}})</summary>
@@ -73,11 +93,21 @@ ul.check { padding-left: 20px; }
       <li>Leave out health, money, legal matters, relationships, other named people, and an employer's confidential work.</li>
       <li>No email addresses, phone numbers, links or file paths.</li>
     </ul>
-    <form id="add">
-      <div class="grid">
-        <div><label for="who">Your name</label><input id="who" required maxlength="60" autocomplete="name"></div>
-        <div><label for="producer">Which assistant wrote it</label><input id="producer" required maxlength="60" placeholder="e.g. ChatGPT"></div>
-      </div>
+    <div class="grid">
+      <div><label for="who">Your name</label><input id="who" maxlength="60" autocomplete="name"></div>
+      <div><label for="producer">Which assistant wrote it</label><input id="producer" maxlength="60" placeholder="e.g. ChatGPT"></div>
+    </div>
+    <p class="tabs" role="group" aria-label="How to add">
+      <button type="button" data-mode="bulk" aria-pressed="true">Paste a list</button>
+      <button type="button" data-mode="one" aria-pressed="false">One item</button>
+    </p>
+    <form id="bulk">
+      <label for="list">Your list, one item per line, each starting with its label: Project, Interest, Offer, Need, Question or Idea</label>
+      <textarea id="list" rows="7" placeholder="Offer: I could help someone set up a home server for their family photos.&#10;Need: I'm looking for one or two people to try a weekly writing hour with.&#10;Idea: What if we turned one monthly dinner into a skill swap?"></textarea>
+      <div id="preview"></div>
+      <p><button class="primary" type="submit" id="addAll" disabled>Add items</button> <span id="bulkStatus" class="status"></span></p>
+    </form>
+    <form id="add" hidden>
       <label for="section">Section</label>
       <select id="section">
         <option value="projects">Projects</option>
@@ -85,7 +115,7 @@ ul.check { padding-left: 20px; }
         <option value="offers">What I could offer</option>
         <option value="needs">What I need</option>
         <option value="open_questions">Open questions</option>
-        <option value="provocations">Provocation (an idea for the group)</option>
+        <option value="provocations">Idea for the group</option>
       </select>
       <label for="text">Item (one or two sentences)</label>
       <textarea id="text" required maxlength="400"></textarea>
@@ -101,6 +131,28 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEAKS = [[/[\w.+-]+@[\w-]+\.[\w.-]+/, "an email address"], [/https?:\/\/|www\./i, "a link"], [/(^|\s)(~\/|\/Users\/|[A-Z]:\\)/, "a file path"], [/\+?\d[\d\s().-]{8,}\d/, "a phone number"]];
 const leakOf = (t) => LEAKS.filter(([re]) => re.test(t)).map(([, w]) => w);
+
+// parse-list:start
+const LABELS = { project: "projects", projects: "projects", interest: "interests", interests: "interests", offer: "offers", offers: "offers", "what i could offer": "offers", need: "needs", needs: "needs", "what i need": "needs", question: "open_questions", questions: "open_questions", "open question": "open_questions", "open questions": "open_questions", idea: "provocations", ideas: "provocations", "idea for the group": "provocations", provocation: "provocations", provocations: "provocations" };
+const MAX_LIST = 12;
+function parseList(text, leakOf) {
+  const out = [];
+  for (const raw of String(text).split(/\r?\n/)) {
+    let line = raw.trim().replace(/^([-*\u2022]|\d+[.)])\s+/, "").replace(/^[*_`]+([^*_`:]+):[*_`]+/, "$1:").replace(/^[*_`]+([^*_`:]+)[*_`]+\s*:/, "$1:").trim();
+    if (!line) continue;
+    const m = line.match(/^([A-Za-z ]{2,20}?)\s*:\s*(.+)$/);
+    const section = m ? LABELS[m[1].trim().toLowerCase()] : undefined;
+    const body = section ? m[2].replace(/^[*_`]+\s*/, "").trim() : line;
+    const problems = [];
+    if (!section) problems.push("starts with no label (Project, Interest, Offer, Need, Question or Idea)");
+    if (body.length > 400) problems.push("is longer than 400 characters");
+    for (const w of leakOf(body)) problems.push("contains " + w);
+    out.push({ line: raw, section, text: body, problems });
+  }
+  if (out.length > MAX_LIST) for (const r of out.slice(MAX_LIST)) r.problems.push(`is past the first ${MAX_LIST} lines`);
+  return out;
+}
+// parse-list:end
 
 let items = null;
 let me = null;
@@ -146,28 +198,86 @@ $("text").addEventListener("input", () => {
   $("leak").textContent = l.length ? `This looks like it contains ${l.join(" and ")}. Please take it out before adding.` : "";
 });
 
+function identity() {
+  const who = $("who").value.trim(), producer = $("producer").value.trim();
+  if (!who || !producer) { (who ? $("producer") : $("who")).focus(); return null; }
+  try { localStorage.setItem("ambient-pilot-me", JSON.stringify({ who, producer })); } catch {}
+  return { who, producer };
+}
+
+async function saveItem(who, producer, section, text) {
+  const id = "m" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 16);
+  const data = { participant: who, section, text, prompt_version: PROMPT_VERSION, producer: producer + " (manual)", shared_at: new Date().toISOString() };
+  await store().set(id, data);
+  items = [...(items ?? []).filter((r) => r.id !== id), { id, data }];
+  render();
+}
+const saveError = (err) => { const code = err?.code || err?.message || String(err); return code === "rate_limited" ? "Too many saves at once; wait a minute and press Add again." : "Didn't save: " + code; };
+
 $("add").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const text = $("text").value.trim(), who = $("who").value.trim(), producer = $("producer").value.trim();
+  const me = identity(); if (!me) { $("added").textContent = "Add your name and the assistant first."; return; }
+  const text = $("text").value.trim();
   if (leakOf(text).length) return;
-  const id = "m" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 16);
-  const data = { participant: who, section: $("section").value, text, prompt_version: PROMPT_VERSION, producer: producer + " (manual)", shared_at: new Date().toISOString() };
   $("added").textContent = "Saving…";
-  try {
-    await store().set(id, data);
-    items = [...(items ?? []).filter((r) => r.id !== id), { id, data }];
-    render();
-    $("text").value = ""; $("added").textContent = "Added.";
-    try { localStorage.setItem("ambient-pilot-me", JSON.stringify({ who, producer })); } catch {}
-  } catch (err) {
-    const code = err?.code || err?.message || String(err);
-    $("added").textContent = code === "rate_limited" ? "Too many saves at once; wait a minute." : "Didn't save: " + code;
-  }
+  try { await saveItem(me.who, me.producer, $("section").value, text); $("text").value = ""; $("added").textContent = "Added."; }
+  catch (err) { $("added").textContent = saveError(err); }
 });
+
+let parsed = [];
+function showPreview() {
+  parsed = parseList($("list").value, leakOf);
+  const ok = parsed.filter((r) => !r.problems.length);
+  $("preview").innerHTML = parsed.length ? '<div class="prev">' + parsed.map((r) => `<div class="row"><div class="lab">${r.section ? SECTIONS[r.section] : "?"}</div><div class="t">${esc(r.text)}${r.problems.length ? `<div class="warn meta">This line ${esc(r.problems.join(", and "))}.</div>` : ""}</div></div>`).join("") + "</div>" : "";
+  $("addAll").disabled = !ok.length;
+  $("addAll").textContent = ok.length ? `Add ${ok.length} item${ok.length === 1 ? "" : "s"}` : "Add items";
+  $("bulkStatus").textContent = ok.length && ok.length < parsed.length ? `${parsed.length - ok.length} line${parsed.length - ok.length === 1 ? "" : "s"} can't be added yet. Fix ${parsed.length - ok.length === 1 ? "it" : "them"} or leave ${parsed.length - ok.length === 1 ? "it" : "them"} out.` : "";
+}
+$("list").addEventListener("input", showPreview);
+
+$("bulk").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const me = identity(); if (!me) { $("bulkStatus").textContent = "Add your name and the assistant first."; return; }
+  const ok = parsed.filter((r) => !r.problems.length);
+  if (!ok.length) return;
+  $("addAll").disabled = true;
+  const done = new Set();
+  try {
+    for (const r of ok) { $("bulkStatus").textContent = `Saving ${done.size + 1} of ${ok.length}…`; await saveItem(me.who, me.producer, r.section, r.text); done.add(r); }
+  } catch (err) { $("bulkStatus").textContent = `Added ${done.size} of ${ok.length}. ` + saveError(err); }
+  $("list").value = parsed.filter((r) => !done.has(r)).map((r) => r.line).join("\n");
+  const n = done.size;
+  showPreview();
+  if (n === ok.length) $("bulkStatus").textContent = `Added ${n} item${n === 1 ? "" : "s"}.` + ($("list").value ? " The lines left here weren't added." : "");
+});
+
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("bulk").hidden = b.dataset.mode !== "bulk"; $("add").hidden = b.dataset.mode !== "one";
+}));
 
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("prompt").textContent); $("copied").textContent = "Copied."; }
   catch { $("copied").textContent = "Copy didn't work; select the text and copy it."; }
+});
+
+// Session ratings: one row per person, saved again if they change their mind.
+const ratingsStore = () => openArtifacts.db.collection("ratings");
+let ratings = [];
+function renderRatings() {
+  const el = $("ratings"); if (!el) return;
+  el.innerHTML = ratings.length ? '<div class="prev">' + ratings.map((r) => `<div class="row"><div class="lab">${esc(r.data.participant)}</div><div class="t meta">enjoyable ${esc(r.data.enjoyable)}, safe ${esc(r.data.safe)}, worth repeating ${esc(r.data.worth_repeating)}${r.data.note ? " · " + esc(r.data.note) : ""}</div></div>`).join("") + "</div>" : "";
+}
+async function loadRatings() { if (!$("rate")) return; ratings = (await ratingsStore().list({ limit: 100 })).items; renderRatings(); }
+$("rate")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const who = $("who").value.trim();
+  if (!who) { $("rated").textContent = "Add your name in the form below first."; $("who").focus(); return; }
+  const id = "r-" + who.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+  const data = { participant: who, enjoyable: Number($("r-enjoy").value), safe: Number($("r-safe").value), worth_repeating: Number($("r-again").value), note: $("r-note").value.trim(), versions: $("kit").dataset.versions, rated_at: new Date().toISOString() };
+  $("rated").textContent = "Saving…";
+  try { await ratingsStore().set(id, data); ratings = [...ratings.filter((r) => r.id !== id), { id, data }]; renderRatings(); $("rated").textContent = "Saved. Thank you."; }
+  catch (err) { $("rated").textContent = saveError(err); }
 });
 
 (async () => {
@@ -175,6 +285,7 @@ $("copy").addEventListener("click", async () => {
   try { const saved = JSON.parse(localStorage.getItem("ambient-pilot-me") || "null"); if (saved) { $("who").value = saved.who || ""; $("producer").value = saved.producer || ""; } } catch {}
   me = await openArtifacts.viewer.get().catch(() => null);
   if (me && !$("who").value) $("who").value = me.name || "";
+  loadRatings().catch(() => {});
   try { await load(); } catch (err) { $("shared").innerHTML = `<p class="warn">Couldn't load items: ${esc(err?.code || err?.message || err)}</p>`; }
   store().subscribe((ev) => {
     if (ev.offline) { $("live").textContent = "Live updates paused. Reload to retry."; return; }

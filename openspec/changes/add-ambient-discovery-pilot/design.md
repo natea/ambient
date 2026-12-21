@@ -108,8 +108,9 @@ See proposal.md for why. The constraints:
 
 8. **The session kit is prompts plus documents, not an app.**
    - **The 50 ideas** come from a versioned prompt over the DNA brief and the 2026-12-08 call transcript (Granola, through `granola-pp-cli`).
-   - **The draft category list** (version 1, for Keith to confirm): pooled purchasing and services; skills and learning; sharing stuff and space; getting around; social rituals; places and venues (including the Clubhouse); retreats and travel; ventures and investment; civic influence; care (childcare, elders, health). That is 10 categories of 5 ideas, each running from obvious to absurd.
+   - **The category list** (`categories.v1`, for Keith to confirm): gatherings and rituals; learning and teaching; the Clubhouse; making and building; sharing stuff and skills; pooling money and buying power; care and everyday help; neighborhood and civic life; adventures and trips; play and spectacle. That is 10 categories of 5 ideas, each with one obvious, two stretch, one bold and one absurd idea. Changed from the first draft so the Clubhouse and the "flamethrower" projects from the 2026-12-08 call each get their own category.
    - **Analysis** of the session transcript uses a second versioned prompt that outputs findings with transcript citations, plus the three-part evaluation.
+   - **Where the kit lives.** The prompts, the category list and the run-of-show are versioned in `prompts/` (`*.v1`). The brief, the ideas and every analysis come from the private call, so they are written to ambient's own folder (`session/` under the data home), never to git, and the pilot page build reads them from there. `src/session.ts` checks each file's shape, and `bun scripts/session-kit.ts check <transcript>` runs every check.
    - **Personal digests are optional inputs.** Approved digest items enrich the DNA brief, but the session runs fine without them. So the session isn't blocked on anyone installing the harvester.
    - *Alternative:* building the provocation generator into the app first. Rejected because the deck asks to learn whether the method works before building anything.
 

@@ -1,0 +1,15 @@
+{
+  "version": "categories.v1",
+  "categories": [
+    { "id": "gatherings", "name": "Gatherings and rituals", "hint": "Dinners, recurring traditions, ways the group already meets, and new ones." },
+    { "id": "learning", "name": "Learning and teaching", "hint": "Member-taught classes, skill swaps, study groups, learning in public." },
+    { "id": "clubhouse", "name": "The Clubhouse", "hint": "What the shared space could be used for, how it could feel, and who it could host." },
+    { "id": "making", "name": "Making and building", "hint": "Things members could build together: objects, tools, software, agents, art." },
+    { "id": "sharing", "name": "Sharing stuff and skills", "hint": "Lending, swapping and pooling things, time and know-how." },
+    { "id": "pooling", "name": "Pooling money and buying power", "hint": "Shared funds, dues, group purchases, micro-grants, collective budgeting." },
+    { "id": "care", "name": "Care and everyday help", "hint": "Meals, carpools, kids, moving days, being there for each other." },
+    { "id": "civic", "name": "Neighborhood and civic life", "hint": "Local government, streets, housing, public spaces, showing up as a group." },
+    { "id": "adventures", "name": "Adventures and trips", "hint": "Outings, day trips, group travel, gatherings in other places." },
+    { "id": "play", "name": "Play and spectacle", "hint": "Delightful, useless, flamethrower-style projects that a nine-year-old would love." }
+  ]
+}
