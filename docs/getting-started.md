@@ -57,7 +57,7 @@ Which sources should ambient read? Everything it collects stays on this Mac.
   ...
 ```
 
-Claude Code, Granola, Chrome history and Google Calendar start on. Messages (Gmail, WhatsApp, Slack) and social posts start off. Turn on only what you're comfortable with. You can run setup again any time to change this.
+Claude Code, Granola, Chrome history and Google Calendar start on. Messages (Gmail, WhatsApp, Slack), social posts and folders of your documents start off. Turn on only what you're comfortable with. You can run setup again any time to change this.
 
 **2. See the tool plan.** Some sources need a small helper tool, for example `gog` for Google Calendar and Gmail, or `wacli` for WhatsApp. Setup lists the tools it will install and why, and installs nothing for sources you left off:
 
@@ -86,6 +86,7 @@ Each sign-in uses the tool's own flow:
 - **Google Calendar and Gmail:** setup asks for your Google email, then opens a Google sign-in in your browser with read-only access. Afterwards it checks that the access really is read-only.
 - **Granola:** an approval page opens in your browser.
 - **WhatsApp:** a QR code you scan from WhatsApp on your phone (Settings, then Linked devices).
+- **Folders:** setup asks for the folders where your own documents live, one at a time, and whether to pin each. See [Folders](sources.md#folders-of-your-own-documents).
 - **Slack:** setup shows a note about workspace policies, asks for a short name for the workspace, and asks whether the workspace's policy allows this. Only then does Slackdump open its sign-in. Setup lists Slackdump's three ways to sign in first. If you sign in to Slack with Google, pick **User Browser** and quit Chrome (Cmd-Q) before you do, or pick **QR Code**, which works with Chrome open. Afterwards setup asks Slack whether the sign-in worked, and offers another try if it didn't.
 - **LinkedIn:** a LinkedIn sign-in in a browser window. This needs `uv`. If you don't have it, setup prints the one-line install.
 - **X and Reddit:** setup asks for your handle. These use a paid API key you add to your shell profile.

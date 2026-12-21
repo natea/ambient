@@ -35,6 +35,7 @@ const SIGNIN_NOTE: Record<string, string> = {
   linkedin: "Sign in to LinkedIn once in the browser window it opens",
   x: "Set your X handle and a Scrape Creators API key (paid)",
   reddit: "Set your Reddit username and a Scrape Creators API key (paid)",
+  folders: "Add the folders where your own documents live",
 };
 
 const yes = async (q: string, dflt: boolean) => {
@@ -213,6 +214,24 @@ async function signInStep(src: string, cfg: Config) {
       }
       await signIn("uvx", ["linkedin-scraper-mcp@latest", "--login"]);
       return;
+    case "folders": {
+      const { OWN_DOCS_NOTE, folderEntry, addFolder, confirmOwn, FolderRefused } = await import("./folders.ts");
+      console.log(`  ${OWN_DOCS_NOTE}`);
+      for (;;) {
+        const path = await ask("  A folder to add (press Return when done): ");
+        if (!path) return;
+        const pin = await yes("  Pin it (read its newest documents even when older than the window)?", false);
+        try {
+          const e = folderEntry(path, { pin });
+          if (!(await confirmOwn(e.path))) { console.log("  Not added."); continue; }
+          addFolder(cfg, e);
+          console.log(`  Added ${e.path}.`);
+        } catch (err) {
+          if (!(err instanceof FolderRefused)) throw err;
+          console.log(`  ${err.message}`);
+        }
+      }
+    }
     case "x":
     case "reddit": {
       const handle = await ask(`  Your ${src === "x" ? "X handle" : "Reddit username"}: `);

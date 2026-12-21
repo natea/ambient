@@ -14,6 +14,8 @@ export interface SourceReport {
   /** Claude Code: distinct sessions; others: distinct threads where meaningful. */
   sessions?: number;
   error?: string;
+  /** Things the person should know about a source that still worked, e.g. skipped files. */
+  notes?: string[];
 }
 
 export interface HarvestReport {
@@ -23,7 +25,10 @@ export interface HarvestReport {
   sources: SourceReport[];
 }
 
-/** Records whose ts falls outside the window never reach the store (personal-context-harvest spec). */
+/**
+ * Records whose ts falls outside the window never reach the store (personal-context-harvest spec),
+ * except older documents from a pinned folder, which the source vouches for with keepOutsideWindow.
+ */
 /** Called as each source starts and finishes, so a long harvest is not silent. */
 export type Progress = (line: string) => void;
 
@@ -40,13 +45,15 @@ export async function harvest(store: Store, win: Window, settings: Record<string
     const av = await a.available(s).catch((e) => ({ ok: false, missing: String(e?.message ?? e) }));
     if (!av.ok) { report.sources.push({ ...base, status: "unavailable", error: av.missing }); progress(`  ${a.source}: unavailable (${av.missing})`); continue; }
     try {
-      const recs = (await a.collect(win, s)).filter((r) => {
+      const got = await a.collect(win, s);
+      const { records, notes } = Array.isArray(got) ? { records: got, notes: [] } : got;
+      const recs = records.filter((r) => {
         const t = new Date(r.ts);
-        return t >= win.since && t <= win.until;
+        return (t >= win.since && t <= win.until) || (t < win.since && !!a.keepOutsideWindow?.(r));
       });
       store.putRecords(recs, id);
       const threads = new Set(recs.map((r) => r.thread).filter(Boolean));
-      report.sources.push({ ...base, status: "ok", records: recs.length, ...(threads.size ? { sessions: threads.size } : {}) });
+      report.sources.push({ ...base, status: "ok", records: recs.length, ...(threads.size ? { sessions: threads.size } : {}), ...(notes?.length ? { notes } : {}) });
       progress(`  ${a.source}: ${recs.length} records (${secs()})`);
     } catch (e: any) {
       const error = String(e?.message ?? e).split("\n")[0]!.slice(0, 300);
@@ -69,6 +76,7 @@ export function formatReport(r: HarvestReport): string {
       s.status === "ok" ? `${s.records} records${s.sessions !== undefined ? `, ${s.sessions} ${s.source === "claude-code" ? "sessions" : "threads"}` : ""}`
       : s.status === "off" ? "off" : `${s.status.toUpperCase()}: ${s.error}`;
     lines.push(`  ${s.source.padEnd(w)}  ${detail}`);
+    for (const n of s.notes ?? []) lines.push(`  ${"".padEnd(w)}  ${n}`);
   }
   const missing = r.sources.filter((s) => s.status === "failed" || s.status === "unavailable").map((s) => s.source);
   if (missing.length) lines.push("", `Missing from this harvest (the digest will say so): ${missing.join(", ")}`);

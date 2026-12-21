@@ -21,7 +21,10 @@ export let execImpl = async (bin: string, args: string[], env?: Record<string, s
   return { stdout, stderr, code: await proc.exited };
 };
 let faked = false;
+const realExecImpl = execImpl;
 export function setExecImpl(fn: typeof execImpl) { execImpl = fn; faked = true; }
+/** Test seam: back to running real programs. */
+export function resetExecImpl() { execImpl = realExecImpl; faked = false; }
 
 /**
  * Where a tool runs from: ambient's own pinned copy first, then the PATH.
@@ -109,6 +112,32 @@ export async function slackdump(command: string, args: string[]) {
   return run("slackdump", slackdumpArgs(command, args), {
     hint: "Then sign in with: ambient setup --source slack",
   });
+}
+
+// ---- textutil and pdftotext (folders of documents), read-only by construction ----
+
+/**
+ * The only document readers the folders source may run. Each writes plain text to stdout and never
+ * changes the file. The file is the only free argument, and must be an absolute path.
+ */
+export function docReaderArgs(bin: string, args: string[]): string[] {
+  const file = (f: string | undefined) => !!f && f.startsWith("/") && !f.includes("\0");
+  const ok =
+    bin === "textutil" ? args.length === 4 && args[0] === "-convert" && args[1] === "txt" && args[2] === "-stdout" && file(args[3])
+    : bin === "pdftotext" ? args.length === 3 && args[0] === "-layout" && file(args[1]) && args[2] === "-"
+    : false;
+  if (!ok) throw new ReadOnlyViolation(`${bin} ${args.join(" ")} is not allowed; ambient only runs \`textutil -convert txt -stdout <file>\` and \`pdftotext -layout <file> -\``);
+  return args;
+}
+
+/** Plain text of a document through textutil (.rtf, .doc, .docx, .odt, .html, .webarchive). */
+export async function textutil(file: string) {
+  return run("textutil", docReaderArgs("textutil", ["-convert", "txt", "-stdout", file]));
+}
+
+/** Plain text of a PDF through pdftotext. */
+export async function pdftotext(file: string) {
+  return run("pdftotext", docReaderArgs("pdftotext", ["-layout", file, "-"]), { hint: "Install it with: brew install poppler" });
 }
 
 // ---- sign-ins run by `ambient setup`, with the person's terminal attached ----
