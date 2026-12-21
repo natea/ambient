@@ -140,12 +140,16 @@ const LABELS = { project: "projects", projects: "projects", interest: "interests
 const MAX_LIST = 12;
 function parseList(text, leakOf) {
   const out = [];
+  let heading; // a line that is only a label ("Offers:", "## What I need") sets the section for the lines under it
   for (const raw of String(text).split(/\r?\n/)) {
-    let line = raw.trim().replace(/^([-*\u2022]|\d+[.)])\s+/, "").replace(/^[*_`]+([^*_`:]+):[*_`]+/, "$1:").replace(/^[*_`]+([^*_`:]+)[*_`]+\s*:/, "$1:").trim();
+    let line = raw.trim().replace(/^#{1,6}\s+/, "").replace(/^([-*\u2022]|\d+[.)])\s+/, "").replace(/^[*_`]+([^*_`:]+):[*_`]+/, "$1:").replace(/^[*_`]+([^*_`:]+)[*_`]+\s*:/, "$1:").trim();
     if (!line) continue;
+    const only = LABELS[line.replace(/[*_`:]+/g, "").trim().toLowerCase()];
+    if (only) { heading = only; continue; }
     const m = line.match(/^([A-Za-z ]{2,20}?)\s*:\s*(.+)$/);
-    const section = m ? LABELS[m[1].trim().toLowerCase()] : undefined;
-    const body = section ? m[2].replace(/^[*_`]+\s*/, "").trim() : line;
+    const labelled = m ? LABELS[m[1].trim().toLowerCase()] : undefined;
+    const section = labelled ?? heading;
+    const body = labelled ? m[2].replace(/^[*_`]+\s*/, "").trim() : line;
     const problems = [];
     if (!section) problems.push("starts with no label (Project, Interest, Offer, Need, Question or Idea)");
     if (body.length > 400) problems.push("is longer than 400 characters");

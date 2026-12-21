@@ -31,6 +31,12 @@ describe("pilot page: paste a list", () => {
     expect(rows[2]!.problems).toContain("is longer than 400 characters");
   });
 
+  test("a label on its own line applies to the lines under it", () => {
+    const rows = parseList(["## Offers", "- I could run a soldering night.", "**What I need:**", "1. A second host for it.", "Idea: What if we met at the clubhouse?"].join("\n"), leakOf);
+    expect(rows.map((r) => [r.section, r.text])).toEqual([["offers", "I could run a soldering night."], ["needs", "A second host for it."], ["provocations", "What if we met at the clubhouse?"]]);
+    expect(rows.every((r) => r.problems.length === 0)).toBe(true);
+  });
+
   test("only the first 12 lines can be added", () => {
     const rows = parseList(Array.from({ length: 14 }, (_, i) => `Interest: thing ${i}`).join("\n"), leakOf);
     expect(rows.filter((r) => !r.problems.length)).toHaveLength(12);
