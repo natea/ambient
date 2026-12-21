@@ -75,13 +75,15 @@ ol.ideas li { margin: 4px 0; }
   <h2>Add your items by hand</h2>
   <p>Use this if you don't run the <code>ambient</code> app. It takes about ten minutes.</p>
   <ol>
-    <li>Copy the prompt below and paste it into the assistant that knows you best, or the one connected to your email, calendar and notes (Claude, ChatGPT, Hermes, OpenClaw, Grok…). It only needs to read. If it asks to send or change something, say no.</li>
+    <li>Copy the prompt below and paste it into the assistant that knows you best, or the one connected to your email, calendar and notes (Claude, ChatGPT, Hermes, OpenClaw, Grok…). It only needs to read. If it asks to send or change something, say no. To include documents about your work, start the chat inside a project that holds them, or attach them.</li>
     <li>Read what comes back. Pick 3 to 6 items that are true and that you'd want to talk about with the group.</li>
     <li>Type "Rewrite for the group" and their labels, for example <code>Rewrite for the group: offers.2, needs.1</code>. Your assistant sends back a short list that makes sense on its own.</li>
     <li>Paste that list below with "Paste a list", or add items one at a time.</li>
   </ol>
   <details>
-    <summary>The prompt (version {{PROMPT_VERSION}})</summary>
+    <summary>The prompt ({{PROMPT_REVISION}}, updated {{PROMPT_DATE}})</summary>
+    <p class="meta">If the copy you pasted earlier starts with an older number, use this one.</p>
+    <details><summary class="meta">What changed</summary><ul class="meta">{{PROMPT_CHANGES}}</ul></details>
     <p><button id="copy" class="primary">Copy prompt</button> <span id="copied" class="status"></span></p>
     <pre class="prompt" id="prompt">{{MANUAL_PROMPT}}</pre>
   </details>
@@ -127,6 +129,7 @@ ol.ideas li { margin: 4px 0; }
 <script>
 const SECTIONS = { projects: "Projects", interests: "Interests", offers: "What I could offer", needs: "What I need", open_questions: "Open questions", provocations: "Provocations" };
 const PROMPT_VERSION = "{{PROMPT_VERSION}}";
+const PROMPT_REVISION = "{{PROMPT_REVISION}}";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LEAKS = [[/[\w.+-]+@[\w-]+\.[\w.-]+/, "an email address"], [/https?:\/\/|www\./i, "a link"], [/(^|\s)(~\/|\/Users\/|[A-Z]:\\)/, "a file path"], [/\+?\d[\d\s().-]{8,}\d/, "a phone number"]];
@@ -207,7 +210,7 @@ function identity() {
 
 async function saveItem(who, producer, section, text) {
   const id = "m" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 16);
-  const data = { participant: who, section, text, prompt_version: PROMPT_VERSION, producer: producer + " (manual)", shared_at: new Date().toISOString() };
+  const data = { participant: who, section, text, prompt_version: PROMPT_VERSION, prompt_revision: PROMPT_REVISION, producer: producer + " (manual)", shared_at: new Date().toISOString() };
   await store().set(id, data);
   items = [...(items ?? []).filter((r) => r.id !== id), { id, data }];
   render();

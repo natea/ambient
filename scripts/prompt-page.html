@@ -81,10 +81,12 @@
   <p>It works best with an assistant that can already read your email, calendar, notes or messages. If yours can't, it works from your past chats and may ask you a few questions.</p>
   <div class="copy"><button id="copy" type="button">Copy the prompt</button><span id="copied" role="status"></span></div>
   <pre id="prompt" tabindex="0" aria-label="The prompt">{{PROMPT}}</pre>
-  <p class="note">Prompt version {{PROMPT_VERSION}}.</p>
+  <p class="note">Prompt <strong>{{PROMPT_REVISION}}</strong>, updated {{PROMPT_DATE}}. If the copy you pasted earlier starts with an older number, use this one.</p>
+  <details class="note"><summary>What changed</summary><ul>{{PROMPT_CHANGES}}</ul></details>
 
   <h2>2. Paste it into a new chat</h2>
   <p>The prompt tells your assistant to only read. If it asks for permission to send or change something, say no.</p>
+  <p>To include documents about your work, start the chat inside a project that holds them (a Claude or ChatGPT project), or attach them to the chat.</p>
   <p class="note">Your assistant reads your accounts through the access you already gave it, so the company behind it handles what it reads. If you'd rather prepare everything on your own Mac and check it first, <a href="../docs/getting-started/">use the ambient app</a>.</p>
 
   <h2>3. Check what comes back</h2>

@@ -57,6 +57,7 @@ bun run ambient --help
 - Tests never touch real data. Point adapters at fixtures with env overrides: `AMBIENT_HOME`, `AMBIENT_CLAUDE_PROJECTS`, and the per-source overrides each new adapter adds (for example `AMBIENT_CODEX_SESSIONS`).
 - A new source needs: an adapter in `src/adapters/`, registration in `index.ts`, a branch in `drafts()` if its extract shape is new, fixture tests proving only the person's own words are kept, and a section plus a table row in `docs/sources.md`.
 - Docs and user-facing messages: plain words, short sentences, no em dashes.
+- After changing the manual prompt (`prompts/manual-handoff.v1.md`, `reduce.v1.md` or the digest schema), run `bun scripts/bump-prompt.ts "What changed."`. `bun test` fails until you do, so people can tell an old copy of the prompt from the newest.
 
 ## Specs and changes: OpenSpec
 

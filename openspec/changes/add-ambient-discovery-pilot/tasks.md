@@ -41,6 +41,7 @@
 
 - [x] 6.1 Write the manual handoff prompt that Andrew, Keith and Grin paste into their own assistant: the same reduce prompt version and schema as 3.1, asking the assistant to work from what it already knows about their last 14 days, with the no-outward-actions rule and a review checklist. Publish it on the pilot page with a field for the assistant's name. Verify by running it in a fresh assistant session and checking that `ambient import` accepts the reply.
 - [x] 6.2 Add a "rewrite for the group" step to the manual prompt (the person picks items, the assistant returns them in the first person, one per line with a section label) and a "Paste a list" option on the pilot page that adds every labelled line at once and flags unlabelled, overlong or leaking lines. Verify with a two-turn run in a fresh assistant session that the rewrite comes back as labelled lines, and with tests and a browser check that the page adds the good lines and keeps the flagged ones.
+- [x] 6.3 Label each change to the manual prompt as a revision (`v1.<n>`, with date and what changed) in `prompts/manual-handoff.revisions.json`, stamp the label at the top of the prompt and on both pages, and record it on items added through the pilot page. The digest format stays `v1`. Verify that `bun test` fails when the prompt changes without a new revision (the newest revision's hash must match the prompt sources) and that the pages show the current label.
 
 ## 7. Discovery session kit (by 2026-12-19)
 

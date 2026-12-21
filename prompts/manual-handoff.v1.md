@@ -1,8 +1,10 @@
-# Ambient digest, manual version (prompt set v1)
+# Ambient digest, manual version (prompt {{PROMPT_REVISION}}, {{PROMPT_DATE}})
 
-Paste everything below into the assistant you already use: the one that knows you best, or the one connected to your email, calendar, notes and messages. You don't need to install anything. Use a new chat. If it asks for permission to send or change something, say no.
+Paste everything below into the assistant you already use: the one that knows you best, or the one connected to your email, calendar, notes and messages. To include documents about your work, run it inside a project that holds them (a Claude or ChatGPT project), or attach them to the chat. You don't need to install anything. Use a new chat. If it asks for permission to send or change something, say no.
 
 ---
+
+(Prompt {{PROMPT_REVISION}}, {{PROMPT_DATE}}. The newest version is always at https://natea.github.io/ambient/prompt/.)
 
 I'm taking part in a small pilot about noticing what I'm doing, what I want, and what I could offer. Please look through my last 14 days and write a short digest about me, following the rules and the format below. I'll review it before anyone else sees it.
 
@@ -12,7 +14,8 @@ First, tell me in one or two lines which of my accounts and tools you can read, 
 
 Look through whatever you have from the last 14 days: email I sent, messages I sent, calendar, meeting notes, documents and notes I wrote or edited, tasks, code, and our own past chats. Take a little from each source instead of everything from one.
 
-- **My words and actions first.** Use what I wrote, said, made or scheduled. Use other people's messages only to understand mine.
+- **Project folders and documents.** If I've added files to this project, attached them, or given you a folder you can read, read those too, even if they're older than 14 days. They describe what I'm working on. Say in the evidence which kind of document it was ("In a project plan, ..."), not its file name.
+- **My words and actions first.** Use what I wrote, said, made or scheduled. Use other people's messages and documents only to understand mine.
 - **Skip the noise.** Ignore newsletters, receipts, notifications and automated mail.
 
 ## Rules

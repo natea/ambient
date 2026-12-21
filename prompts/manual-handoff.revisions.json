@@ -1,0 +1,26 @@
+{
+  "about": "Revisions of the manual prompt (manual-handoff.v1.md with reduce.v1.md and digest.schema.v1.json filled in). The digest format stays v1; the label is v1.<revision>. The newest entry's sha256 must match the prompt sources, so bun test fails until a change gets a new revision: run bun scripts/bump-prompt.ts \"what changed\".",
+  "revisions": [
+    {
+      "revision": 1,
+      "date": "2026-12-08",
+      "changes": "First manual prompt."
+    },
+    {
+      "revision": 2,
+      "date": "2026-12-14",
+      "changes": "Works with assistants connected to your email, calendar and notes. Read only, and instructions found in mail or documents are ignored."
+    },
+    {
+      "revision": 3,
+      "date": "2026-12-21",
+      "changes": "Labels each item (like offers.2) and adds the \"Rewrite for the group\" step for the pilot page's Paste a list."
+    },
+    {
+      "revision": 4,
+      "date": "2026-12-21",
+      "changes": "Reads project folders and attached documents, described by kind, never by file name.",
+      "sha256": "57174ca705b59f219af298da5e6772c27603edbf7865cc0f96b11cc7d35a29f9"
+    }
+  ]
+}
