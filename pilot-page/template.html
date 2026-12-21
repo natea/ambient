@@ -219,7 +219,13 @@ async function saveItem(who, producer, section, text) {
   items = [...(items ?? []).filter((r) => r.id !== id), { id, data }];
   render();
 }
-const saveError = (err) => { const code = err?.code || err?.message || String(err); return code === "rate_limited" ? "Too many saves at once; wait a minute and press Add again." : "Didn't save: " + code; };
+const saveError = (err) => {
+  const code = err?.code || err?.message || String(err);
+  console.error("ambient pilot: save failed", err);
+  if (code === "rate_limited") return "Too many saves at once. Wait a minute and press Add again.";
+  if (code === "unauthorized" || code === "data_editors_only") return `Didn't save (${code}): this page won't take your changes. Reload it and sign in, or send your list to Nate.`;
+  return `Didn't save (${code}). Reload and try again, or send your list to Nate.`;
+};
 
 $("add").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -248,14 +254,17 @@ $("bulk").addEventListener("submit", async (e) => {
   const ok = parsed.filter((r) => !r.problems.length);
   if (!ok.length) return;
   $("addAll").disabled = true;
+  $("bulkStatus").classList.remove("warn");
   const done = new Set();
+  let failed = "";
   try {
     for (const r of ok) { $("bulkStatus").textContent = `Saving ${done.size + 1} of ${ok.length}…`; await saveItem(me.who, me.producer, r.section, r.text); done.add(r); }
-  } catch (err) { $("bulkStatus").textContent = `Added ${done.size} of ${ok.length}. ` + saveError(err); }
+  } catch (err) { failed = `Added ${done.size} of ${ok.length}. ` + saveError(err); }
   $("list").value = parsed.filter((r) => !done.has(r)).map((r) => r.line).join("\n");
   const n = done.size;
-  showPreview();
-  if (n === ok.length) $("bulkStatus").textContent = `Added ${n} item${n === 1 ? "" : "s"}.` + ($("list").value ? " The lines left here weren't added." : "");
+  showPreview(); // redraws the preview and resets the status, so the outcome is written after it
+  $("bulkStatus").textContent = failed || `Added ${n} item${n === 1 ? "" : "s"}.` + ($("list").value ? " The lines left here weren't added." : "");
+  $("bulkStatus").classList.toggle("warn", !!failed);
 });
 
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
